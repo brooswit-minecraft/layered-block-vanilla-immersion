@@ -137,9 +137,10 @@ neoForge {
 }
 
 // `-PlegacyCoinstallJar=<path>` adds an old standalone Layered Slope Grading or Layered Slopes
-// Dynamic Paths release jar to the dev runtime next to this combined mod, for the CI check that
-// NeoForge refuses to start with a duplicate mod id instead of running both copies' hooks. Never
-// used by a normal build, test run or release.
+// Dynamic Paths release jar to the dev runtime next to this combined mod, for the CI check that a
+// leftover old jar never runs both copies' hooks: NeoForge drops an old Grading jar in favour of
+// the newer combined jar, and refuses to start with an old Dynamic Paths jar. Never used by a
+// normal build, test run or release.
 def legacyCoinstallJar = findProperty("legacyCoinstallJar")
 
 dependencies {
