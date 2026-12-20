@@ -10,7 +10,7 @@ unchanged — see Compatibility note below.
 NeoForge 1.21.1, Java 21. Mod ID: `layeredslopedynamicpaths` (unchanged; see
 Compatibility note). MIT licensed.
 
-Depends on [Layered Blocks](https://github.com/brooswit-minecraft/layered-slopes) (formerly
+Depends on [Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks) (formerly
 Layered Slopes; blocks only; no Dynamic Terrain, Dynamic Vehicles or DIV dependency).
 
 ## Compatibility note
