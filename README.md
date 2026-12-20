@@ -1,17 +1,18 @@
 # layered-slope-grading
 
-Manual layer grading tool for NeoForge 1.21.1, built on the Layered Slopes
-block family.
+Manual layer grading tool for NeoForge 1.21.1, built on the Layered Blocks
+(formerly Layered Slopes) block family.
 
 NeoForge 1.21.1, Java 21. Mod ID: `layeredslopegrading`. MIT licensed.
 
 Extracted from
 [Legacy Dynamic Terrain](https://github.com/brooswit-minecraft/legacy-dynamic-terrain)
 (formerly Dynamic Terrain) (MINECRAFT-511), following the same pattern as
-the earlier [Layered Slopes](https://github.com/brooswit-minecraft/layered-slopes)
-(MINECRAFT-499) and
-[Layered Slopes Smooth Terrain](https://github.com/brooswit-minecraft/layered-slopes-smooth-terrain)
-(formerly Smooth Slopes) (MINECRAFT-500) extractions.
+the earlier [Layered Blocks](https://github.com/brooswit-minecraft/layered-slopes)
+(formerly Layered Slopes) (MINECRAFT-499) and
+[Layered Block Generation](https://github.com/brooswit-minecraft/layered-slopes-smooth-terrain)
+(formerly Layered Slopes Smooth Terrain / Smooth Slopes) (MINECRAFT-500)
+extractions.
 
 ## What this mod provides
 
@@ -43,7 +44,7 @@ the earlier [Layered Slopes](https://github.com/brooswit-minecraft/layered-slope
 
 ## Install / dependency pairing
 
-Depends on [Layered Slopes](https://github.com/brooswit-minecraft/layered-slopes)
+Depends on [Layered Blocks](https://github.com/brooswit-minecraft/layered-slopes)
 (required; see `build.gradle`'s `downloadLayeredSlopes` task and
 `neoforge.mods.toml`'s `layeredslopes` dependency block). Runs fully
 standalone otherwise — **never** requires Dynamic Terrain, and resolves
@@ -54,7 +55,7 @@ MINECRAFT-511 Jira comments 52878/52881 — an earlier draft of this mod
 left that registration in `DynamicTerrainMod`, which meant ordinary
 block/slab grading silently had no mappings at all with Dynamic Terrain
 absent). Dynamic Terrain instead depends on this mod (the same direction
-it already depends on Layered Slopes), because its automatic erosion
+it already depends on Layered Blocks), because its automatic erosion
 system (`Erosion.java`) calls the exact same `Smoothing.smooth()`
 mechanics this mod ships, just with `disturb=true` instead of this mod's
 `disturb=false`; Dynamic Terrain's own copy of the registration block was
@@ -68,7 +69,7 @@ Terrain unchanged.
 
 Real runtime evidence: `StandaloneGradingGameTests` (`ci.yml`'s "Run
 GameTests" step, `./gradlew runGameTestServer` against a real NeoForge
-server with ONLY this mod and Layered Slopes installed — Dynamic Terrain
+server with ONLY this mod and Layered Blocks installed — Dynamic Terrain
 is never present in that run) proves the production seam this ticket's
 correction was about: `layeredMaterialsResolvesVanillaDirtStandalone`
 confirms `LayeredMaterials.layeredFor(DIRT)`/`layeredForSlab(STONE_SLAB)`
@@ -114,7 +115,7 @@ GameTests only run server-side, so none of the above can observe the
 client-prediction half of `GradingTool`'s `if (!level.isClientSide())`
 guard. `AcceptanceClient`/`AcceptanceServer` (`src/clientAcceptance/`,
 compiled only with `-PclientAcceptance`, ported from
-[Layered Slopes](https://github.com/brooswit-minecraft/layered-slopes)'
+[Layered Blocks](https://github.com/brooswit-minecraft/layered-slopes)'
 own client-acceptance pattern) cover that: a real disposable server +
 real disposable client join over LAN, and the client drives
 `MultiPlayerGameMode#useItemOn` directly — the actual production method
@@ -126,4 +127,4 @@ confirmed by reading `MultiPlayerGameMode#useItemOn`'s
 `startPrediction` call), and that the server's authoritative push still
 lands and syncs back to the client afterward. See
 `tools/client-smoke/acceptance.py` and the `client-acceptance` CI job
-(Xvfb + software GL, same as Layered Slopes').
+(Xvfb + software GL, same as Layered Blocks').

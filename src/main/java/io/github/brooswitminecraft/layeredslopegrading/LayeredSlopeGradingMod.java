@@ -40,7 +40,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * Entry point for the manual grading tool, extracted from Dynamic Terrain (MINECRAFT-511).
  * Registers the right-click-with-pickaxe grading interaction and the {@code /dtsmooth} debug
- * command. Requires Layered Slopes (MINECRAFT-499) for the layered block family this mod's
+ * command. Requires Layered Blocks (MINECRAFT-499) for the layered block family this mod's
  * {@link Smoothing}/{@link SmoothRules}/{@link Settling}/{@link LayeredMaterials} code
  * operates on; never depends on Dynamic Terrain, which instead depends on this mod so its
  * erosion system ({@code Erosion.java}) can call the exact same {@link Smoothing#smooth}

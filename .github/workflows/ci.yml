@@ -32,8 +32,8 @@ jobs:
 
       # MINECRAFT-511 (Jira comments 52878/52881 on this ticket): real runtime proof -- not just
       # compile-time -- that this mod resolves ordinary vanilla-block grading with Layered
-      # Slopes ALONE. Dynamic Terrain is never installed in this run; the server boots with only
-      # this mod and Layered Slopes. Gradle reports BUILD SUCCESSFUL even when the GameTest
+      # Blocks ALONE. Dynamic Terrain is never installed in this run; the server boots with only
+      # this mod and Layered Blocks. Gradle reports BUILD SUCCESSFUL even when the GameTest
       # server fails to start or ran zero tests, so check_gametest_count.py fails closed unless
       # both named standalone tests actually ran and passed.
       - name: Run GameTests (standalone, no Dynamic Terrain)

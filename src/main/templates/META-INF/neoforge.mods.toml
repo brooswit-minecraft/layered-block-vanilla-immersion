@@ -8,7 +8,7 @@ modId="${mod_id}" #mandatory
 version="${mod_version}" #mandatory
 displayName="${mod_name}" #mandatory
 authors="brooswit"
-description='''Manual layer grading tool for NeoForge 1.21.1, extracted from Dynamic Terrain, built on the Layered Slopes block family.'''
+description='''Manual layer grading tool for NeoForge 1.21.1, extracted from Dynamic Terrain, built on the Layered Blocks (formerly Layered Slopes) block family.'''
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
@@ -24,7 +24,7 @@ description='''Manual layer grading tool for NeoForge 1.21.1, extracted from Dyn
     ordering="NONE"
     side="BOTH"
 
-# Layered Slopes provides the layered block family this mod's grading-tool/Smoothing code
+# Layered Blocks provides the layered block family this mod's grading-tool/Smoothing code
 # operates on (MINECRAFT-511 extraction); required so a missing install fails loudly at
 # startup instead of silently losing layered-block behavior.
 [[dependencies.${mod_id}]]
