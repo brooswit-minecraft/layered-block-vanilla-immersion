@@ -58,7 +58,7 @@ tasks.register("downloadLayeredSlopes") {
     doLast {
         if (pinnedLayeredSlopesVersion == "UNRELEASED") {
             throw new GradleException("layeredslopes_version/layeredslopes_sha512 in gradle.properties are still " +
-                    "a placeholder -- fill them in with the real brooswit-minecraft/layered-slopes release before " +
+                    "a placeholder -- fill them in with the real brooswit-minecraft/layered-blocks release before " +
                     "building, or pass -PlayeredslopesLocalJar=<path> for paired-PR integration validation only.")
         }
         def target = layeredSlopesJar.get().asFile
