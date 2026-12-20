@@ -132,14 +132,27 @@ def verify_superseded(log_text, mod_id, legacy_jar, combined_version):
     if re.search(r"Loading mod file \S*" + re.escape(legacy_jar), log_text):
         raise CoinstallEvidenceError(f"FML loaded {legacy_jar}")
 
+    # The selected file must be the combined jar, carrying both entries at the combined version.
+    both_ids = ",".join(COMBINED_MOD_IDS)
+    both_versions = ",".join([combined_version] * len(COMBINED_MOD_IDS))
+    if not re.search(
+            r"Found valid mod file " + re.escape(selected_file) + r" with \{" + re.escape(both_ids)
+            + r"\} mods - versions \{" + re.escape(both_versions) + r"\}",
+            log_text):
+        raise CoinstallEvidenceError(
+            f"selected file {selected_file} is not the combined jar with {{{both_ids}}} at {combined_version}")
+
+    # FML's discovery "Mod List" prints one line per file, named after its first mod id.
     entries = _mod_list_entries(log_text)
-    for combined_id in COMBINED_MOD_IDS:
-        matching = [text for text, entry_id in entries if entry_id == combined_id]
-        if len(matching) != 1:
-            raise CoinstallEvidenceError(f"expected {combined_id} once in the mod list, got {len(matching)}")
-        if not matching[0].endswith(" " + combined_version):
-            raise CoinstallEvidenceError(
-                f"mod list shows {combined_id} as '{matching[0]}', expected version {combined_version}")
+    matching = [text for text, entry_id in entries if entry_id == mod_id]
+    if len(matching) != 1:
+        raise CoinstallEvidenceError(f"expected {mod_id} once in the mod list, got {len(matching)}")
+    if not matching[0].endswith(" " + combined_version):
+        raise CoinstallEvidenceError(
+            f"mod list shows {mod_id} as '{matching[0]}', expected version {combined_version}")
+    others = [text for text, entry_id in entries if entry_id in COMBINED_MOD_IDS and entry_id != mod_id]
+    if others:
+        raise CoinstallEvidenceError(f"mod list has a second file for the combined mod's ids: {others}")
     return f"Selected file {selected_file} for modid {mod_id} with version {selected_version}"
 
 

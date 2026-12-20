@@ -22,23 +22,26 @@ net.neoforged.fml.ModLoadingException: Loading errors encountered:
 [18:07:14] [main/ERROR] [ne.ne.fm.lo.mo.ModDiscoverer/SCAN]: Mod Discovery failed. Skipping dependency discovery.
 """
 
-# Shape of a Grading-jar run where the combined mod is the newer file (the expected outcome).
+# Lines from the legacy-jar-coinstall run on 6d67042 with layeredslopegrading-0.4.0.jar and the
+# combined mod built at 0.5.0, the expected outcome (paths shortened). FML's discovery "Mod List"
+# prints one line per file, under its first mod id, so Dynamic Paths has no line of its own.
 GRADING_SUPERSEDED_LOG = """\
-[18:07:25] [main/DEBUG] [ne.ne.fm.lo.mo.ModFileInfo/LOADING]: Found valid mod file main with {layeredslopegrading,layeredslopedynamicpaths} mods - versions {0.5.0,0.5.0}
-[18:07:25] [main/DEBUG] [ne.ne.fm.lo.mo.ModFileInfo/LOADING]: Found valid mod file layeredslopegrading-0.4.0.jar with {layeredslopegrading} mods - versions {0.4.0}
-[18:07:25] [main/DEBUG] [ne.ne.fm.lo.UniqueModListBuilder/]: Found 2 mods for first modid layeredslopegrading, selecting most recent based on version data
-[18:07:25] [main/DEBUG] [ne.ne.fm.lo.UniqueModListBuilder/]: Selected file main for modid layeredslopegrading with version 0.5.0
-[18:07:25] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]:
+[18:41:58] [main/DEBUG] [ne.ne.fm.lo.mo.ModFileInfo/LOADING]: Found valid mod file main with {layeredslopegrading,layeredslopedynamicpaths} mods - versions {0.5.0,0.5.0}
+[18:41:58] [main/DEBUG] [ne.ne.fm.lo.mo.ModFileInfo/LOADING]: Found valid mod file layeredslopegrading-0.4.0.jar with {layeredslopegrading} mods - versions {0.4.0}
+[18:41:58] [main/DEBUG] [ne.ne.fm.lo.UniqueModListBuilder/]: Found 2 mods for first modid layeredslopegrading, selecting most recent based on version data
+[18:41:58] [main/DEBUG] [ne.ne.fm.lo.UniqueModListBuilder/]: Selected file main for modid layeredslopegrading with version 0.5.0
+[18:41:58] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]:
      Mod List:
 \t\tName Version (Mod Id)
 
 \t\tLayered Block Vanilla Immersion 0.5.0 (layeredslopegrading)
-\t\tLayered Block Vanilla Immersion: Dynamic Paths 0.5.0 (layeredslopedynamicpaths)
 \t\tLayered Slopes 0.3.0 (layeredslopes)
 \t\tMinecraft 1.21.1 (minecraft)
 \t\tNeoForge 21.1.250 (neoforge)
-[18:07:25] [main/DEBUG] [ne.ne.fm.lo.mo.ModFile/LOADING]: Loading mod file /work/build/layeredslopes/layeredslopes-0.3.0.jar with languages []
-[18:07:38] [Server thread/INFO] [minecraft/GameTestServer]: ========= 42 GAME TESTS COMPLETE IN 1.418 s ======================
+[18:41:58] [main/DEBUG] [ne.ne.fm.lo.mo.ModFile/LOADING]: Loading mod file /work/build/classes/java/main with languages []
+[18:41:58] [main/DEBUG] [ne.ne.fm.lo.mo.ModFile/LOADING]: Loading mod file /work/build/layeredslopes/layeredslopes-0.3.0.jar with languages []
+[18:42:08] [Server thread/INFO] [minecraft/GameTestServer]: ========= 42 GAME TESTS COMPLETE IN 1.192 s ======================
+[18:42:08] [Server thread/INFO] [minecraft/GameTestServer]: All 42 required tests passed :)
 """
 
 # Lines from the run on 0443f70 with layeredslopegrading-0.4.0.jar, where the dev build still had
@@ -147,15 +150,28 @@ class SupersededTest(unittest.TestCase):
         with self.assertRaisesRegex(CoinstallEvidenceError, "loaded"):
             self.check(log)
 
-    def test_dynamic_paths_entry_missing_from_mod_list_fails(self):
-        log = "\n".join(line for line in GRADING_SUPERSEDED_LOG.splitlines()
-                        if "(layeredslopedynamicpaths)" not in line)
-        with self.assertRaisesRegex(CoinstallEvidenceError, "layeredslopedynamicpaths once"):
+    def test_selected_file_without_both_entries_fails(self):
+        log = GRADING_SUPERSEDED_LOG.replace(
+            "{layeredslopegrading,layeredslopedynamicpaths} mods - versions {0.5.0,0.5.0}",
+            "{layeredslopegrading} mods - versions {0.5.0}")
+        with self.assertRaisesRegex(CoinstallEvidenceError, "not the combined jar"):
+            self.check(log)
+
+    def test_grading_missing_from_mod_list_fails(self):
+        log = "\n".join(line for line in GRADING_SUPERSEDED_LOG.splitlines() if "(layeredslopegrading)" not in line)
+        with self.assertRaisesRegex(CoinstallEvidenceError, "once in the mod list"):
             self.check(log)
 
     def test_mod_list_with_wrong_version_fails(self):
-        log = GRADING_SUPERSEDED_LOG.replace("Dynamic Paths 0.5.0", "Dynamic Paths 0.2.2")
+        log = GRADING_SUPERSEDED_LOG.replace("Vanilla Immersion 0.5.0 (", "Vanilla Immersion 0.4.0 (")
         with self.assertRaisesRegex(CoinstallEvidenceError, "expected version"):
+            self.check(log)
+
+    def test_second_file_for_dynamic_paths_in_mod_list_fails(self):
+        log = GRADING_SUPERSEDED_LOG.replace(
+            "\t\tLayered Slopes 0.3.0 (layeredslopes)",
+            "\t\tLayered Slopes Dynamic Paths 0.2.2 (layeredslopedynamicpaths)\n\t\tLayered Slopes 0.3.0 (layeredslopes)")
+        with self.assertRaisesRegex(CoinstallEvidenceError, "second file"):
             self.check(log)
 
 
