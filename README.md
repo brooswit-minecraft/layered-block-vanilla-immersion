@@ -8,9 +8,9 @@ NeoForge 1.21.1, Java 21. Mod ID: `layeredslopegrading`. MIT licensed.
 Extracted from
 [Legacy Dynamic Terrain](https://github.com/brooswit-minecraft/legacy-dynamic-terrain)
 (formerly Dynamic Terrain) (MINECRAFT-511), following the same pattern as
-the earlier [Layered Blocks](https://github.com/brooswit-minecraft/layered-slopes)
+the earlier [Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks)
 (formerly Layered Slopes) (MINECRAFT-499) and
-[Layered Block Generation](https://github.com/brooswit-minecraft/layered-slopes-smooth-terrain)
+[Layered Block Generation](https://github.com/brooswit-minecraft/layered-block-generation)
 (formerly Layered Slopes Smooth Terrain / Smooth Slopes) (MINECRAFT-500)
 extractions.
 
@@ -44,7 +44,7 @@ extractions.
 
 ## Install / dependency pairing
 
-Depends on [Layered Blocks](https://github.com/brooswit-minecraft/layered-slopes)
+Depends on [Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks)
 (required; see `build.gradle`'s `downloadLayeredSlopes` task and
 `neoforge.mods.toml`'s `layeredslopes` dependency block). Runs fully
 standalone otherwise — **never** requires Dynamic Terrain, and resolves
@@ -115,7 +115,7 @@ GameTests only run server-side, so none of the above can observe the
 client-prediction half of `GradingTool`'s `if (!level.isClientSide())`
 guard. `AcceptanceClient`/`AcceptanceServer` (`src/clientAcceptance/`,
 compiled only with `-PclientAcceptance`, ported from
-[Layered Blocks](https://github.com/brooswit-minecraft/layered-slopes)'
+[Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks)'
 own client-acceptance pattern) cover that: a real disposable server +
 real disposable client join over LAN, and the client drives
 `MultiPlayerGameMode#useItemOn` directly — the actual production method
