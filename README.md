@@ -1,11 +1,69 @@
-# layered-slope-grading
+# Layered Block Vanilla Immersion
 
-Manual layer grading tool for NeoForge 1.21.1, built on the Layered Blocks
-(formerly Layered Slopes) block family.
+Layered Block Vanilla Immersion for NeoForge 1.21.1, built on the
+[Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks) (formerly
+Layered Slopes) block family. It combines two mods that used to ship as separate
+jars, **Layered Slope Grading** and **Layered Slopes Dynamic Paths**, into one
+install with two features, both on by default and each switchable on its own:
 
-NeoForge 1.21.1, Java 21. Mod ID: `layeredslopegrading`. MIT licensed.
+- **Grading** (formerly Layered Slope Grading): right-click terrain with a pickaxe
+  to pull one layer toward you, or with a shovel to push one layer away.
+- **Dynamic Paths** (formerly Layered Slopes Dynamic Paths): walking and landing
+  players and mobs slowly wear the ground under them into paths.
 
-Extracted from
+NeoForge 1.21.1, Java 21. MIT licensed. Requires Layered Blocks.
+
+| | |
+|---|---|
+| Jar | `layeredslopegrading-<version>.jar` (file name unchanged, so existing download links and pins keep working) |
+| Mod ids (both in the one jar) | `layeredslopegrading` (primary entry, "Layered Block Vanilla Immersion") and `layeredslopedynamicpaths` ("Layered Block Vanilla Immersion: Dynamic Paths") |
+| Config files (all SERVER, per world) | `layeredblockvanillaimmersion-server.toml` (new switches), `layeredslopedynamicpaths-server.toml` (unchanged) |
+
+This repository is still named `layered-slope-grading`; it hosts the combined mod
+because other mods depend on its `Smoothing` service. Dynamic Paths was imported
+with its full history (see `docs/history/`).
+
+## Upgrading from Layered Slope Grading and/or Layered Slopes Dynamic Paths
+
+Remove the old `layeredslopegrading-*.jar` and `layeredslopedynamicpaths-*.jar`
+from `mods/` and add this one jar. Existing config files carry over untouched. Full
+steps, what each switch does, and what happens if an old jar is left behind:
+[docs/upgrade-from-grading-and-dynamic-paths.md](docs/upgrade-from-grading-and-dynamic-paths.md).
+
+## Configuration
+
+`layeredblockvanillaimmersion-server.toml` (new, written with these defaults on first
+start):
+
+| Key | Default | Effect |
+|---|---|---|
+| `grading` | `true` | Pickaxe pull / shovel push grading. When `false`, pickaxes and shovels act as in vanilla. The `Smoothing` service other mods use, and the `/dtsmooth` debug command, keep working either way. |
+| `dynamicPaths` | `true` | Footfall and landing erosion. Runs only if `erosionEnabled` in `layeredslopedynamicpaths-server.toml` is also `true`. |
+
+`layeredslopedynamicpaths-server.toml` keeps every key, range and file name of the
+standalone Dynamic Paths mod (`erosionEnabled`, `walkErosion`, `landingErosion`,
+and the `walk.*` / `landing.*` tuning values). The one change: `erosionEnabled` now
+defaults to `true`, so a world that has never had this file starts with Dynamic
+Paths on. A world that already has the file keeps the value in it, including the
+`false` the standalone mod wrote by default.
+
+## For mod developers
+
+- Depending on either mod id keeps working: both entries are in this jar and
+  carry the jar's version, which is above both mods' last standalone releases
+  (Grading 0.4.0, Dynamic Paths 0.2.2).
+- `io.github.brooswitminecraft.layeredslopegrading` (`Smoothing`,
+  `SmoothingAuthorizationEvent`, `LayeredMaterials`, ...) and
+  `io.github.brooswitminecraft.layeredslopedynamicpaths` keep their classes and
+  method signatures. `Smoothing` is not affected by the `grading` switch.
+- Known dependents: Layered Slopes Dynamic Immersive Vehicles (requires
+  `layeredslopegrading`, calls `Smoothing.smooth`/`canSmooth`) and Legacy Dynamic
+  Terrain (requires `layeredslopegrading`, calls `Smoothing` and
+  `LayeredMaterials`). Nothing is known to require `layeredslopedynamicpaths`.
+
+# Grading (formerly Layered Slope Grading)
+
+Manual layer grading. Extracted from
 [Legacy Dynamic Terrain](https://github.com/brooswit-minecraft/legacy-dynamic-terrain)
 (formerly Dynamic Terrain) (MINECRAFT-511), following the same pattern as
 the earlier [Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks)
@@ -14,7 +72,7 @@ the earlier [Layered Blocks](https://github.com/brooswit-minecraft/layered-block
 (formerly Layered Slopes Smooth Terrain / Smooth Slopes) (MINECRAFT-500)
 extractions.
 
-## What this mod provides
+## What Grading provides
 
 - **`GradingTool`** — the player-facing feature: right-click a block with a
   pickaxe to pull one sixteenth of it toward you, or with a shovel to push one
@@ -42,7 +100,7 @@ extractions.
 - The `/dtsmooth <pos> <direction>` debug command (op-only), name
   unchanged from Dynamic Terrain for compatibility.
 
-## Install / dependency pairing
+## Grading's dependency pairing
 
 Depends on [Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks)
 (required; see `build.gradle`'s `downloadLayeredSlopes` task and
@@ -61,11 +119,42 @@ mechanics this mod ships, just with `disturb=true` instead of this mod's
 `disturb=false`; Dynamic Terrain's own copy of the registration block was
 deleted rather than kept as a duplicate.
 
-## Test coverage — what's covered, what isn't
+# Dynamic Paths (formerly Layered Slopes Dynamic Paths)
+
+Mob and player footfall/landing erosion of layered and layerable blocks,
+extracted from Dynamic Terrain (MINECRAFT-512). Its last standalone README is kept
+at [docs/history/layered-slopes-dynamic-paths/README.md](docs/history/layered-slopes-dynamic-paths/README.md).
+
+Every tick, living entities near a player are checked for two independent erosion
+sources:
+
+- **Walking**: an on-ground entity moving faster than `walkMinSpeed` (0.5 m/s by
+  default) reports its mass x ground speed as a bounded, monotonic chance of
+  removing one layer from the block under its feet.
+- **Landing**: an entity's pre-contact fall speed is captured the instant it next
+  touches ground, and reports mass x impact speed as its own, independently tuned
+  chance.
+
+Both sources call the same `LayerErosion.erode`: a full layerable block (dirt,
+stone, grass, ...; see `PathMaterials`) converts to its Layered Blocks variant one
+layer down; an already-layered block loses one layer, or vanishes at its last
+layer. Eroded grass always settles to (layered) dirt. A removed layer simply
+disappears; nothing is pushed to a neighbour. A contact erodes at most once per
+tick, and claim/protection mods that cancel `BlockEvent.BreakEvent` can veto it.
+
+Dynamic Terrain's own entity-movement erosion was removed by
+[legacy-dynamic-terrain#45](https://github.com/brooswit-minecraft/legacy-dynamic-terrain/pull/45),
+so installing this alongside an upgraded Dynamic Terrain does not double-erode.
+
+# Test coverage — what's covered, what isn't
 
 Headless unit tests (no game bootstrap): `HeadingTest`, `SmoothRulesTest`
-and `SettlingTest` cover the pure decision logic ported from Dynamic
-Terrain unchanged.
+and `SettlingTest` cover Grading's pure decision logic ported from Dynamic
+Terrain unchanged; Dynamic Paths' `WalkMathTest`, `LandingMathTest`,
+`LandingTrackerTest`, `FootfallMathTest`, `FootfallDedupTest` and
+`MinecraftFiveFiveSixNamingTest` came over with its import;
+`VanillaImmersionSwitchesTest` covers the four switch combinations and the
+legacy `erosionEnabled` toggle.
 
 Real runtime evidence: `StandaloneGradingGameTests` (`ci.yml`'s "Run
 GameTests" step, `./gradlew runGameTestServer` against a real NeoForge
@@ -105,11 +194,29 @@ mutation, durability charge, or vanilla path conversion -- regression
 coverage for the exact return-value bug an earlier review caught in
 `GradingTool`.
 
-`scripts/check_gametest_count.py` fails closed unless all 20 named
-required tests actually ran and passed (2 MINECRAFT-511 standalone + 14
-MINECRAFT-557 interaction-seam + 4 MINECRAFT-510 authorization/staleness).
+`DynamicPathsGameTests` (12, namespace `layeredslopedynamicpaths`) came over
+with Dynamic Paths and run in the same GameTest server as Grading's; both
+namespaces are enabled in `build.gradle`.
 
-### Client-side evidence
+`VanillaImmersionGameTests` (7) cover the combined install: both mod entries
+load from the one jar with one version, each entry registers its hooks exactly
+once, every combination of `grading` / `dynamicPaths` / legacy `erosionEnabled`
+drives the effective gates independently, grading off leaves pickaxe and shovel
+clicks to vanilla, grading on with Dynamic Paths off still grades, `Smoothing`
+(and `LayeredMaterials`) keep working with grading off, and the legacy config keys
+are unchanged while the new switches default on.
+
+`scripts/check_gametest_count.py` fails closed unless all 42 required tests
+actually ran and passed (5 MINECRAFT-511/569 standalone + 14 MINECRAFT-557
+interaction-seam + 4 MINECRAFT-510 authorization/staleness + 12 Dynamic Paths +
+7 Vanilla Immersion).
+
+The `legacy-jar-coinstall` CI job boots the GameTest server with each old
+standalone release jar (Grading 0.4.0, Dynamic Paths 0.2.2, pinned by sha512)
+added next to this mod and requires NeoForge's duplicate-mod-id error with no
+server start and no GameTests (`scripts/check_duplicate_mod_refusal.py`).
+
+## Client-side evidence
 
 GameTests only run server-side, so none of the above can observe the
 client-prediction half of `GradingTool`'s `if (!level.isClientSide())`
