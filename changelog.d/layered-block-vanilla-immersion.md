@@ -15,8 +15,11 @@ bump: minor
   `layeredslopedynamicpaths-server.toml` yet. A value already in that file is kept, including the
   `false` the standalone mod wrote by default.
 - Dynamic Paths now requires Layered Blocks 0.3.0 or newer (Grading already did).
-- Remove the old `layeredslopedynamicpaths-*.jar` (and any older `layeredslopegrading-*.jar`)
-  when installing this: NeoForge refuses to start with both, so hooks never run twice. See
+- Remove the old `layeredslopedynamicpaths-*.jar` and any older `layeredslopegrading-*.jar`
+  when installing this. A leftover old Dynamic Paths jar makes NeoForge refuse to start
+  (`Mod layeredslopedynamicpaths is present in multiple files: ...`). A leftover old Grading jar
+  is ignored, because this jar is newer and NeoForge keeps only the newest file for
+  `layeredslopegrading`. Either way nothing runs twice. See
   `docs/upgrade-from-grading-and-dynamic-paths.md`.
 - Includes the Layered Blocks branding pass from the Dynamic Paths repo: docs and developer
   comments call the core mod Layered Blocks (formerly Layered Slopes); no behavior change.

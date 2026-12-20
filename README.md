@@ -26,8 +26,10 @@ with its full history (see `docs/history/`).
 ## Upgrading from Layered Slope Grading and/or Layered Slopes Dynamic Paths
 
 Remove the old `layeredslopegrading-*.jar` and `layeredslopedynamicpaths-*.jar`
-from `mods/` and add this one jar. Existing config files carry over untouched. Full
-steps, what each switch does, and what happens if an old jar is left behind:
+from `mods/` and add this one jar. Existing config files carry over untouched. If
+the old Grading jar is left behind, NeoForge ignores it (this jar is newer); if the
+old Dynamic Paths jar is left behind, NeoForge refuses to start. Full steps, what
+each switch does, and the exact error:
 [docs/upgrade-from-grading-and-dynamic-paths.md](docs/upgrade-from-grading-and-dynamic-paths.md).
 
 ## Configuration
@@ -213,8 +215,20 @@ interaction-seam + 4 MINECRAFT-510 authorization/staleness + 12 Dynamic Paths +
 
 The `legacy-jar-coinstall` CI job boots the GameTest server with each old
 standalone release jar (Grading 0.4.0, Dynamic Paths 0.2.2, pinned by sha512)
-added next to this mod and requires NeoForge's duplicate-mod-id error with no
-server start and no GameTests (`scripts/check_duplicate_mod_refusal.py`).
+added next to this mod, built at the version its release would get
+(`scripts/check_legacy_jar_coinstall.py`):
+
+- Grading 0.4.0: NeoForge keeps the newer combined jar for `layeredslopegrading`
+  and drops the old file. The job requires the log to show the combined file
+  selected, the old one never loaded, both entries in the mod list at the new
+  version, and all 42 GameTests passing (including "hooks registered exactly
+  once").
+- Dynamic Paths 0.2.2: NeoForge refuses to start with
+  `Mod layeredslopedynamicpaths is present in multiple files: ...`, with no
+  server start and no GameTests.
+
+It also checks that the combined version is newer than every release tag here,
+so an old Grading jar can never be the one NeoForge keeps.
 
 ## Client-side evidence
 

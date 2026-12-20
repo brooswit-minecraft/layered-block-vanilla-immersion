@@ -38,8 +38,9 @@ description='''Layered Block Vanilla Immersion (formerly Layered Slope Grading a
 # Paths jar. Keeps its own mod id (and therefore its own config file,
 # layeredslopedynamicpaths-server.toml) so existing configs and anything that requires the id keep
 # working. It shares this jar's version, which is always above Paths' last standalone release
-# (0.2.2). Installing an old standalone Paths or Grading jar next to this one is refused by
-# NeoForge at startup as a duplicate mod id, so their hooks can never run twice.
+# (0.2.2). An old standalone Paths jar next to this one makes NeoForge refuse to start (duplicate
+# mod id); an old standalone Grading jar is dropped because this jar is the newer file for the same
+# first mod id. Either way their hooks can never run twice.
 [[mods]]
 modId="${paths_mod_id}"
 version="${mod_version}"

@@ -13,7 +13,9 @@ files are not rewritten.
 ## Steps for pack makers and server operators
 
 1. Back up the world.
-2. Remove **both** old jars from `mods/`, on the server and on every client:
+2. Remove **both** old jars from `mods/`, on the server and on every client (a leftover
+   Dynamic Paths jar stops the game from starting; a leftover Grading jar is ignored, but remove
+   it too so `mods/` shows what is really loaded):
    - `layeredslopegrading-0.4.0.jar` (or any earlier `layeredslopegrading-*.jar` from the
      layered-slope-grading releases before Layered Block Vanilla Immersion)
    - `layeredslopedynamicpaths-*.jar`
@@ -60,19 +62,40 @@ the file.
 
 ## If an old jar is left in `mods/`
 
-The server (or client) refuses to start. NeoForge finds the same mod id in two files and stops
-at load with a duplicate-mod error naming `layeredslopegrading` or `layeredslopedynamicpaths` and
-both file names, in a form like:
+Remove both old jars anyway. What happens if one is left behind depends on which one
+(checked by CI on NeoForge 21.1.250, loader 4.0.44):
+
+**Old Layered Slope Grading jar** (`layeredslopegrading-0.4.0.jar` or earlier): NeoForge ignores
+it. The new jar's first mod id is also `layeredslopegrading`, and when two files share their first
+mod id NeoForge keeps only the one with the higher version and drops the other before loading any
+of its code. The new jar is always the newer one: it continues Grading's own version line (0.5.0
+and up; every standalone Grading release was 0.4.x or older), so no old Grading jar can outrank
+it. The server starts normally and nothing runs twice. NeoForge's debug log (`logs/debug.log`)
+shows it as:
 
 ```
-Mod layeredslopegrading is present in multiple files: layeredslopegrading-0.4.0.jar, layeredslopegrading-<new version>.jar
+Found 2 mods for first modid layeredslopegrading, selecting most recent based on version data
+Selected file layeredslopegrading-<new version>.jar for modid layeredslopegrading with version <new version>
 ```
 
-(older NeoForge loader versions word it as `Found duplicate mods:` followed by
-`Mod ID: 'layeredslopegrading' from mod files: ...`; the CI check
-`scripts/check_duplicate_mod_refusal.py` accepts either). Remove the old jar and start again.
-Because loading stops before any mod runs, the old and new copies' hooks can never both be
-active: no doubled grading clicks, no footfall eroding twice.
+**Old Layered Slopes Dynamic Paths jar** (`layeredslopedynamicpaths-*.jar`): the server (or client)
+refuses to start. `layeredslopedynamicpaths` is the new jar's second mod id, so both files survive
+the step above, and NeoForge then finds the same mod id in two files and stops mod discovery
+(the order of the two file names can vary):
+
+```
+Found duplicate mods:
+ERROR: fml.modloadingissue.duplicate_mod [layeredslopedynamicpaths; layeredslopegrading-<new version>.jar, layeredslopedynamicpaths-0.2.2.jar]
+Failed to build unique mod list after mod discovery.
+net.neoforged.fml.ModLoadingException: Loading errors encountered:
+	- Mod layeredslopedynamicpaths is present in multiple files: layeredslopegrading-<new version>.jar, layeredslopedynamicpaths-0.2.2.jar
+```
+
+Remove the old Dynamic Paths jar and start again. Because loading stops before any mod runs, the
+old and new copies' hooks can never both be active: no footfall eroding twice.
+
+If both old jars are left behind, the Grading one is ignored and the Dynamic Paths one still stops
+the start, as above.
 
 ## What players see
 
