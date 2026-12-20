@@ -36,6 +36,9 @@ jobs:
       # this mod and Layered Blocks. Gradle reports BUILD SUCCESSFUL even when the GameTest
       # server fails to start or ran zero tests, so check_gametest_count.py fails closed unless
       # both named standalone tests actually ran and passed.
+      # Layered Block Vanilla Immersion: the same run now also loads the imported Dynamic Paths
+      # entry from this one jar, so its 12 DynamicPathsGameTests and the 7 VanillaImmersionGameTests
+      # are part of the exact count.
       - name: Run GameTests (standalone, no Dynamic Terrain)
         run: |
           set -o pipefail
@@ -48,6 +51,60 @@ jobs:
           name: layered-slope-grading
           path: build/libs/*.jar
           if-no-files-found: error
+
+  # Layered Block Vanilla Immersion: this jar now carries the layeredslopegrading AND
+  # layeredslopedynamicpaths mod entries. A pack that still has an old standalone Layered Slope
+  # Grading or Layered Slopes Dynamic Paths jar installed next to it must be stopped at load by
+  # NeoForge's duplicate-mod-id check, so neither copy's hooks ever run twice. Boots the real
+  # GameTest server with each pinned, sha512-verified old release jar added to the runtime and
+  # requires a duplicate-mod error naming that id, with no server start and no GameTests.
+  legacy-jar-coinstall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - modid: layeredslopegrading
+            jar: layeredslopegrading-0.4.0.jar
+            url: https://github.com/brooswit-minecraft/layered-slope-grading/releases/download/v0.4.0/layeredslopegrading-0.4.0.jar
+            sha512: 61c07f29c4b98300df629f4f8ad5391604b1082fc88ef0c8bc883fcafffe5e2536e070beebd063e6c3ac1125243e4b552862067a13e803e995fdc39ed3ca6505
+          - modid: layeredslopedynamicpaths
+            jar: layeredslopedynamicpaths-0.2.2.jar
+            url: https://github.com/brooswit-minecraft/layered-slopes-dynamic-paths/releases/download/v0.2.2/layeredslopedynamicpaths-0.2.2.jar
+            sha512: faf610a9597f3bda5ab8a0329dd574b214182fd1b584c85376e68cbcaec9bb26fe36734c11352f2ba096860dc0d90286102cfb26d428c0921977109e90015eb3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Download and verify the old standalone jar
+        env:
+          JAR: ${{ matrix.jar }}
+          URL: ${{ matrix.url }}
+          SHA512: ${{ matrix.sha512 }}
+        run: |
+          mkdir -p legacy
+          curl -fsSL -o "legacy/$JAR" "$URL"
+          echo "$SHA512  legacy/$JAR" | sha512sum -c -
+      - name: Boot the GameTest server with the old jar next to the combined mod
+        env:
+          JAR: ${{ matrix.jar }}
+        run: |
+          ./gradlew runGameTestServer --no-daemon "-PlegacyCoinstallJar=legacy/$JAR" 2>&1 | tee coinstall.log || true
+      - name: Verify NeoForge refused the duplicate mod id and nothing ran
+        env:
+          MODID: ${{ matrix.modid }}
+        run: python3 scripts/check_duplicate_mod_refusal.py coinstall.log "$MODID"
+      - name: Preserve coinstall evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-jar-coinstall-${{ matrix.modid }}
+          path: coinstall.log
+          if-no-files-found: warn
 
   release-gate:
     uses: brooswit-factory/release-gate/.github/workflows/gate.yml@v1
