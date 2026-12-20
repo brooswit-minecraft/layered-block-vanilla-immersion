@@ -13,7 +13,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Entry point for Layered Slope Dynamic Paths (MINECRAFT-512): mob/player footfall and landing
  * erosion of layered and layerable blocks, extracted from Dynamic Terrain's entity-movement
- * erosion. Requires Layered Slopes (blocks only); has no Dynamic Terrain, Dynamic Vehicles or DIV
+ * erosion. Requires Layered Blocks (blocks only); has no Dynamic Terrain, Dynamic Vehicles or DIV
  * dependency.
  */
 @Mod(LayeredSlopeDynamicPathsMod.MODID)

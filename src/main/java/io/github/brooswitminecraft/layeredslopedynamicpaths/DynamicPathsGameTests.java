@@ -23,7 +23,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * MINECRAFT-512 acceptance evidence: real runtime proof, through a real NeoForge server with
- * this mod plus its Layered Slopes dependency actually loaded, that {@link LayerErosion} erodes
+ * this mod plus its Layered Blocks dependency actually loaded, that {@link LayerErosion} erodes
  * full/layered blocks correctly. Exercises the pure decision API directly (same precedent
  * {@code smooth-slopes}' own {@code CoinstalledGameTests} established for exercising a sibling
  * extraction's helpers directly) rather than simulating real mob physics, since the probability

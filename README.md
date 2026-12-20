@@ -10,8 +10,8 @@ unchanged — see Compatibility note below.
 NeoForge 1.21.1, Java 21. Mod ID: `layeredslopedynamicpaths` (unchanged; see
 Compatibility note). MIT licensed.
 
-Depends on [Layered Slopes](https://github.com/brooswit-minecraft/layered-slopes) (blocks only;
-no Dynamic Terrain, Dynamic Vehicles or DIV dependency).
+Depends on [Layered Blocks](https://github.com/brooswit-minecraft/layered-slopes) (formerly
+Layered Slopes; blocks only; no Dynamic Terrain, Dynamic Vehicles or DIV dependency).
 
 ## Compatibility note
 
@@ -34,7 +34,7 @@ Every tick, living entities near a player are checked for two independent erosio
   and reports mass x impact speed as its own independently-tuned bounded, monotonic chance.
 
 Both sources call the same `LayerErosion.erode`: a full "layerable" block (dirt, stone, grass,
-...; see `PathMaterials`) converts to its registered Layered Slopes variant one layer down; an
+...; see `PathMaterials`) converts to its registered Layered Blocks variant one layer down; an
 already-layered block loses exactly one layer, or vanishes to air at its last layer. A successful
 erosion of grass always settles it to plain (layered) dirt -- footfall disturbs, it never
 preserves a grass top.
@@ -66,7 +66,7 @@ on Dynamic Terrain's side to duplicate this mod's effect.
 
 An existing world's `entityErosion` preference has no automatic config migration -- the key is
 simply removed from Dynamic Terrain, with no code in this mod reading or carrying forward its
-value. (This is unlike the MINECRAFT-500 Smooth Slopes split, which *does* auto-migrate its
+value. (This is unlike the MINECRAFT-500 Layered Block Generation (formerly Smooth Slopes) split, which *does* auto-migrate its
 `worldgenSmoothing` key from Dynamic Terrain's legacy config on first write -- see smooth-slopes'
 own README/`MigrationPolicy`/`LegacyConfigMigration`. That precedent does not apply here: a single
 boolean doesn't map onto this mod's two independently-tunable `walkErosion`/`landingErosion` keys,
@@ -78,7 +78,7 @@ at its default `false`, which already disables both). If `entityErosion` was lef
 Dynamic Terrain's prior terrain-altering-system convention of defaulting off until explicitly
 opted in server-side.
 
-Installing this mod alone (no Dynamic Terrain at all) requires only Layered Slopes and behaves
+Installing this mod alone (no Dynamic Terrain at all) requires only Layered Blocks and behaves
 identically to the extracted behavior, upgraded or not.
 
 ## Building
@@ -89,7 +89,7 @@ Requires a JDK 21 with `javac` on `JAVA_HOME`.
 ./gradlew build
 ```
 
-Run the GameTest suite (boots a real NeoForge server with this mod and Layered Slopes installed):
+Run the GameTest suite (boots a real NeoForge server with this mod and Layered Blocks installed):
 
 ```sh
 ./gradlew runGameTestServer

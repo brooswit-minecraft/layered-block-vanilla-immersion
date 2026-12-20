@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Pairs each vanilla full block that can be worn down by footfall ("layerable") with the
- * registered Layered Slopes variant it converts into on first erosion, plus the narrow
+ * registered Layered Blocks variant it converts into on first erosion, plus the narrow
  * grass -> dirt settling map disturbance uses. Deliberately local and narrower than Dynamic
  * Terrain's own {@code LayeredMaterials} (which this mod must not depend on, per the
  * Dynamic-Paths-runs-without-Dynamic-Terrain boundary, and which MINECRAFT-511 is independently
@@ -76,7 +76,7 @@ final class PathMaterials {
         register(Blocks.GRASS_BLOCK, LayeredSlopesMod.LAYERED_DIRT);
         register(Blocks.ROOTED_DIRT, LayeredSlopesMod.LAYERED_DIRT);
 
-        // An already-layered grass block (placed directly, or grown by worldgen/Smooth Slopes)
+        // An already-layered grass block (placed directly, or grown by worldgen/Layered Block Generation)
         // settles the same way once footfall disturbs it.
         DISTURBED_TO.put(LayeredSlopesMod.LAYERED_GRASS.get(), LayeredSlopesMod.LAYERED_DIRT);
     }

@@ -7,7 +7,7 @@ proves nothing. This checks the run's own log for unambiguous evidence: the
 server must not have failed to start, there must be no reported
 required-test failures, and the completed/passed counts must both exactly
 equal the number of acceptance tests this mod declares (MINECRAFT-512; pattern adapted from
-Layered Slopes' own MINECRAFT-499 guard).
+Layered Blocks' own MINECRAFT-499 guard).
 
 Live NeoForge GameTestServer log format (confirmed by an actual CI run, not
 assumed): passing tests are only ever counted, never individually named --

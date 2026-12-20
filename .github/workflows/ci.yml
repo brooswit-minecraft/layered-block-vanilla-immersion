@@ -32,7 +32,7 @@ jobs:
 
       # Gradle reports BUILD SUCCESSFUL even when the GameTest server fails to start or ran zero
       # tests, so a green exit code alone proves nothing (MINECRAFT-512, pattern adapted from
-      # Layered Slopes' own MINECRAFT-499 guard). check_gametest_count.py fails closed unless
+      # Layered Blocks' own MINECRAFT-499 guard). check_gametest_count.py fails closed unless
       # every DynamicPathsGameTests case actually ran and passed.
       - name: Run GameTests
         run: |
