@@ -59,7 +59,7 @@ value -- retuning one model never affects the other:
 
 Dynamic Terrain's own entity-movement erosion (`EntityErosion`/`EntityMath`, and the
 `entityErosion` config key) is removed by the paired Dynamic Terrain change
-([dynamic-terrain#45](https://github.com/brooswit-minecraft/dynamic-terrain/pull/45)): Dynamic
+([legacy-dynamic-terrain#45](https://github.com/brooswit-minecraft/legacy-dynamic-terrain/pull/45)): Dynamic
 Terrain itself no longer runs any footfall erosion once upgraded past that change, so installing
 this mod alongside an upgraded Dynamic Terrain does **not** double-erode -- there is nothing left
 on Dynamic Terrain's side to duplicate this mod's effect.
