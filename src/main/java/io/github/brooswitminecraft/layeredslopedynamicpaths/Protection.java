@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * Best-effort respect for claim/protection mods (self-review finding on PR #1: {@code
  * LayerErosion} mutations had no protection veto, letting mobs/players erode claimed blocks).
  * This mod's erosion is an environmental system, not a player action, so there is no real
- * player break to intercept; mirrors the sibling Layered Slopes Flowing Fluids extraction's own
+ * player break to intercept; mirrors the sibling Layered Blocks Flowing Fluids Immersion extraction's own
  * {@code Protection} (MINECRAFT-513, same org convention, itself following this org's existing
  * {@code TownDonationBoxGameTests} / dynamic-vehicles precedent for a cancellable, non-player
  * world change): post the same {@code BlockEvent.BreakEvent} a real break would, through a fake

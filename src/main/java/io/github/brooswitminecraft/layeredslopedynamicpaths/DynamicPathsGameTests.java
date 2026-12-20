@@ -266,7 +266,7 @@ public final class DynamicPathsGameTests {
     /**
      * Regression for a fallback GitHub review finding on PR #1 (head a015167): {@link
      * LayerErosion} mutations had no protection veto at all, letting mobs/players erode claimed
-     * blocks. Mirrors the sibling Layered Slopes Flowing Fluids extraction's own equivalent test
+     * blocks. Mirrors the sibling Layered Blocks Flowing Fluids Immersion extraction's own equivalent test
      * (MINECRAFT-513): register a listener that cancels the real {@code BlockEvent.BreakEvent}
      * {@link Protection} posts, then assert the erosion call reports PROTECTED and the block is
      * actually unchanged.
