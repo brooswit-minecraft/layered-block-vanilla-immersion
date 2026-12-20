@@ -81,6 +81,11 @@ base {
 // Mojang ships Java 21 to end users in 1.21.1, so mods target Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// This one jar carries two mod entries (see neoforge.mods.toml): Grading (mod_id) and Dynamic
+// Paths (paths_mod_id). GameTests are registered per namespace, so both must be enabled for the
+// Paths suite to run next to Grading's.
+def gameTestNamespaces = "${project.mod_id},${project.paths_mod_id}".toString()
+
 neoForge {
     version = project.neo_version
 
@@ -92,21 +97,25 @@ neoForge {
     runs {
         client {
             client()
+            // Ported from Dynamic Paths' standalone build (dev runs only).
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay'))
+            }
             if (project.hasProperty('quickPlayMp')) {
                 programArguments.addAll('--quickPlayMultiplayer', project.property('quickPlayMp'))
             }
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.enabledGameTestNamespaces', gameTestNamespaces
         }
 
         server {
             server()
             programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.enabledGameTestNamespaces', gameTestNamespaces
         }
 
         gameTestServer {
             type = "gameTestServer"
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.enabledGameTestNamespaces', gameTestNamespaces
         }
 
         data {
@@ -127,9 +136,18 @@ neoForge {
     }
 }
 
+// `-PlegacyCoinstallJar=<path>` adds an old standalone Layered Slope Grading or Layered Slopes
+// Dynamic Paths release jar to the dev runtime next to this combined mod, for the CI check that
+// NeoForge refuses to start with a duplicate mod id instead of running both copies' hooks. Never
+// used by a normal build, test run or release.
+def legacyCoinstallJar = findProperty("legacyCoinstallJar")
+
 dependencies {
     compileOnly files(layeredSlopesJar).builtBy(tasks.named("downloadLayeredSlopes"))
     runtimeOnly files(layeredSlopesJar).builtBy(tasks.named("downloadLayeredSlopes"))
+    if (legacyCoinstallJar) {
+        runtimeOnly files(legacyCoinstallJar as String)
+    }
 
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
@@ -151,6 +169,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
+            paths_mod_id           : paths_mod_id,
+            paths_mod_name         : paths_mod_name,
             mod_license            : mod_license,
             mod_version            : modVersion,
             layeredslopes_version  : effectiveLayeredSlopesVersion,

@@ -8,7 +8,7 @@ modId="${mod_id}" #mandatory
 version="${mod_version}" #mandatory
 displayName="${mod_name}" #mandatory
 authors="brooswit"
-description='''Manual layer grading tool for NeoForge 1.21.1, extracted from Dynamic Terrain, built on the Layered Blocks (formerly Layered Slopes) block family.'''
+description='''Layered Block Vanilla Immersion (formerly Layered Slope Grading and Layered Slopes Dynamic Paths, now one install) for NeoForge 1.21.1, built on the Layered Blocks (formerly Layered Slopes) block family. Grading: right-click with a pickaxe or shovel to move one layer of terrain at a time. Dynamic Paths: walking and landing players and mobs slowly wear the ground into paths. Each can be switched off in layeredblockvanillaimmersion-server.toml.'''
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
@@ -32,4 +32,38 @@ description='''Manual layer grading tool for NeoForge 1.21.1, extracted from Dyn
     type="required"
     versionRange="[${layeredslopes_version},)"
     ordering="AFTER"
+    side="BOTH"
+
+# Second mod entry in the same jar: Dynamic Paths, formerly the standalone Layered Slopes Dynamic
+# Paths jar. Keeps its own mod id (and therefore its own config file,
+# layeredslopedynamicpaths-server.toml) so existing configs and anything that requires the id keep
+# working. It shares this jar's version, which is always above Paths' last standalone release
+# (0.2.2). Installing an old standalone Paths or Grading jar next to this one is refused by
+# NeoForge at startup as a duplicate mod id, so their hooks can never run twice.
+[[mods]]
+modId="${paths_mod_id}"
+version="${mod_version}"
+displayName="${paths_mod_name}"
+authors="brooswit"
+description='''Dynamic Paths, part of Layered Block Vanilla Immersion: mob and player footfall/landing erosion of layered and layerable blocks, extracted from Dynamic Terrain, for NeoForge 1.21.1.'''
+
+[[dependencies.${paths_mod_id}]]
+    modId="layeredslopes"
+    type="required"
+    versionRange="[${layeredslopes_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${paths_mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${paths_mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
     side="BOTH"
