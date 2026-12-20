@@ -1,5 +1,7 @@
 package io.github.brooswitminecraft.layeredslopedynamicpaths;
 
+import io.github.brooswitminecraft.layeredslopegrading.VanillaImmersionConfig;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +26,8 @@ public final class LandingErosion {
     private LandingErosion() {}
 
     public static void onPreTick(ServerTickEvent.Pre event) {
-        if (!DynamicPathsConfig.EROSION_ENABLED.get() || !DynamicPathsConfig.LANDING_EROSION.get()) {
+        // dynamicPathsActive() = Vanilla Immersion's dynamicPaths switch AND erosionEnabled.
+        if (!VanillaImmersionConfig.dynamicPathsActive() || !DynamicPathsConfig.LANDING_EROSION.get()) {
             return;
         }
         forEachNearbyEntity(event.getServer(), entity ->
@@ -44,7 +47,7 @@ public final class LandingErosion {
     }
 
     public static void onPostTick(ServerTickEvent.Post event) {
-        if (!DynamicPathsConfig.EROSION_ENABLED.get() || !DynamicPathsConfig.LANDING_EROSION.get()) {
+        if (!VanillaImmersionConfig.dynamicPathsActive() || !DynamicPathsConfig.LANDING_EROSION.get()) {
             return;
         }
         long tick = event.getServer().getTickCount();

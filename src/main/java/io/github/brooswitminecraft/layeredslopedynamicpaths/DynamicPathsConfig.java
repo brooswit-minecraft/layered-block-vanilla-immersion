@@ -3,8 +3,18 @@ package io.github.brooswitminecraft.layeredslopedynamicpaths;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Server config. Defaults off, mirroring Dynamic Terrain's own terrain-altering defaults, so
- * existing worlds are safe. Walking ({@code walk*}) and landing ({@code landing*}) probability
+ * Server config, file {@code layeredslopedynamicpaths-server.toml} (name, keys and value ranges
+ * unchanged from the standalone Layered Slopes Dynamic Paths mod).
+ *
+ * <p>Layered Block Vanilla Immersion: {@code erosionEnabled} now defaults to true, because Dynamic
+ * Paths is on by default in the combined install. NeoForge only applies a default to a key that is
+ * missing from the file, so a world that already has this file keeps whatever value it holds,
+ * including the {@code false} the standalone mod wrote by default; only a world without the file
+ * (a fresh world, or one that never ran Dynamic Paths) starts with it on. Erosion runs only while
+ * this key AND the {@code dynamicPaths} switch in {@code layeredblockvanillaimmersion-server.toml}
+ * are both true (see {@code VanillaImmersionConfig}).
+ *
+ * <p>Walking ({@code walk*}) and landing ({@code landing*}) probability
  * controls are deliberately separate config values read only by {@link WalkMath} respectively
  * {@link LandingMath}, so an operator can retune (or disable) either source without affecting
  * the other.
@@ -30,8 +40,10 @@ public final class DynamicPathsConfig {
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         EROSION_ENABLED = builder
-                .comment("Master switch for this mod. When false, neither walking nor landing erosion does anything.")
-                .define("erosionEnabled", false);
+                .comment("Master switch for this mod. When false, neither walking nor landing erosion does anything.",
+                        "Also needs dynamicPaths = true in layeredblockvanillaimmersion-server.toml. Defaults to true for",
+                        "new worlds; a value already in this file is kept.")
+                .define("erosionEnabled", true);
         WALK_EROSION = builder
                 .comment("Let walking players and mobs wear the ground under them (mass x speed). Needs erosionEnabled.")
                 .define("walkErosion", true);

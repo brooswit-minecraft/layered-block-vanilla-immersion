@@ -1,5 +1,7 @@
 package io.github.brooswitminecraft.layeredslopedynamicpaths;
 
+import io.github.brooswitminecraft.layeredslopegrading.VanillaImmersionConfig;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +23,8 @@ public final class WalkErosion {
 
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        if (server.getTickCount() % CADENCE_TICKS != 0 || !DynamicPathsConfig.EROSION_ENABLED.get()
+        // dynamicPathsActive() = Vanilla Immersion's dynamicPaths switch AND erosionEnabled.
+        if (server.getTickCount() % CADENCE_TICKS != 0 || !VanillaImmersionConfig.dynamicPathsActive()
                 || !DynamicPathsConfig.WALK_EROSION.get()) {
             return;
         }

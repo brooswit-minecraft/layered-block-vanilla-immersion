@@ -47,7 +47,7 @@ public final class GradingToolInteractionGameTests {
     private GradingToolInteractionGameTests() {}
 
     /** A real, non-creative ServerPlayer: durability assertions need a player who actually takes damage. */
-    private static ServerPlayer spawnSurvivalPlayer(GameTestHelper helper, BlockPos standingNear, double dx, double dz) {
+    static ServerPlayer spawnSurvivalPlayer(GameTestHelper helper, BlockPos standingNear, double dx, double dz) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -74,7 +74,7 @@ public final class GradingToolInteractionGameTests {
         return player;
     }
 
-    private static BlockHitResult hitResult(GameTestHelper helper, BlockPos pos) {
+    static BlockHitResult hitResult(GameTestHelper helper, BlockPos pos) {
         BlockPos absolute = helper.absolutePos(pos);
         return new BlockHitResult(Vec3.atCenterOf(absolute), Direction.NORTH, absolute, true);
     }
