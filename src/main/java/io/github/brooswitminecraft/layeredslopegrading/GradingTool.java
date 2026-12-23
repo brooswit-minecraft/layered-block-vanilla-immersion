@@ -29,11 +29,19 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * not, so an unsupported/blocked push is a safe no-op instead of an
  * unexpected flatten-to-path. When it applies, the click is cancelled on both
  * client and server so the client does not predict a vanilla action.
+ *
+ * <p>Layered Block Vanilla Immersion: with the {@code grading} switch off
+ * ({@link VanillaImmersionConfig#gradingActive()}), this listener returns
+ * before touching the event, so pickaxes and shovels behave exactly as in
+ * vanilla. {@link Smoothing} itself is unaffected.
  */
 public final class GradingTool {
     private GradingTool() {}
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!VanillaImmersionConfig.gradingActive()) {
+            return;
+        }
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
         if (event.getHand() != InteractionHand.MAIN_HAND) {

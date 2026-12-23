@@ -1,5 +1,6 @@
 package io.github.brooswitminecraft.layeredslopegrading;
 
+import io.github.brooswitminecraft.layeredslopedynamicpaths.DynamicPathsConfig;
 import io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_DIRT;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_DIRT_PATH;
@@ -13,6 +14,7 @@ import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_MYCELIUM;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.slf4j.Logger;
 
@@ -33,14 +35,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 /**
  * Entry point for the manual grading tool, extracted from Dynamic Terrain (MINECRAFT-511).
  * Registers the right-click-with-pickaxe grading interaction and the {@code /dtsmooth} debug
- * command. Requires Layered Slopes (MINECRAFT-499) for the layered block family this mod's
+ * command. Requires Layered Blocks (MINECRAFT-499) for the layered block family this mod's
  * {@link Smoothing}/{@link SmoothRules}/{@link Settling}/{@link LayeredMaterials} code
  * operates on; never depends on Dynamic Terrain, which instead depends on this mod so its
  * erosion system ({@code Erosion.java}) can call the exact same {@link Smoothing#smooth}
@@ -52,11 +56,24 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Slopes alone, with no Dynamic Terrain on the classpath at all. Dynamic Terrain's own copy of
  * this static block was deleted (not kept as a duplicate) so the two can coexist without
  * double-registering.
+ *
+ * <p>Layered Block Vanilla Immersion: this is the primary mod entry of the combined jar (the
+ * second entry is {@code LayeredSlopeDynamicPathsMod}, mod id {@code layeredslopedynamicpaths}).
+ * It owns the {@link VanillaImmersionConfig} switches file. The grading tool's right-click
+ * listener is always registered but does nothing while {@code grading} is off; {@link Smoothing}
+ * and the {@link LayeredMaterials} registration above stay available regardless.
  */
 @Mod(LayeredSlopeGradingMod.MODID)
 public class LayeredSlopeGradingMod {
     public static final String MODID = "layeredslopegrading";
     public static final Logger LOGGER = LogUtils.getLogger();
+
+    /**
+     * How many times this mod's game-event hooks were registered; must end at exactly 1 (asserted
+     * by {@code VanillaImmersionGameTests}). A second registration is refused rather than doubling
+     * every grading click and command.
+     */
+    static final AtomicInteger HOOK_REGISTRATIONS = new AtomicInteger();
 
     static {
         LayeredMaterials.register(Blocks.DIRT, LAYERED_DIRT);
@@ -127,9 +144,31 @@ public class LayeredSlopeGradingMod {
     }
 
     public LayeredSlopeGradingMod(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.SERVER, VanillaImmersionConfig.SPEC, VanillaImmersionConfig.FILE_NAME);
         modEventBus.addListener(this::commonSetup);
+        if (HOOK_REGISTRATIONS.incrementAndGet() != 1) {
+            LOGGER.error("Layered Block Vanilla Immersion: grading hooks were already registered; refusing to register them twice");
+            return;
+        }
         NeoForge.EVENT_BUS.addListener(this::registerCommands);
         NeoForge.EVENT_BUS.addListener(GradingTool::onRightClickBlock);
+        String version = modContainer.getModInfo().getVersion().toString();
+        NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, event -> logSwitches(version));
+    }
+
+    /**
+     * One line per server start with the effective state of both features and the values it came
+     * from, once the world's SERVER configs are loaded. Read-only: it changes no setting. CI's
+     * existing-world upgrade check reads it to prove what an upgraded world actually does.
+     */
+    private static void logSwitches(String version) {
+        LOGGER.info("Layered Block Vanilla Immersion {}: grading={} (grading={}), dynamicPaths={} (dynamicPaths={}, erosionEnabled={})",
+                version,
+                VanillaImmersionConfig.gradingActive() ? "on" : "off",
+                VanillaImmersionConfig.GRADING.get(),
+                VanillaImmersionConfig.dynamicPathsActive() ? "on" : "off",
+                VanillaImmersionConfig.DYNAMIC_PATHS.get(),
+                DynamicPathsConfig.EROSION_ENABLED.get());
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

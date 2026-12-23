@@ -14,7 +14,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * MINECRAFT-511 standalone acceptance evidence (Jira comments 52878/52881 on this ticket): this
- * mod must resolve ordinary vanilla-block grading with Layered Slopes alone -- {@code ci.yml}'s
+ * mod must resolve ordinary vanilla-block grading with Layered Blocks alone -- {@code ci.yml}'s
  * "Run GameTests" step boots {@code ./gradlew runGameTestServer} with ONLY this mod and
  * layered-slopes installed, Dynamic Terrain never on the classpath at all. The run succeeding is
  * itself standalone-load evidence; the tests below additionally prove the real production seam
@@ -30,7 +30,7 @@ public final class StandaloneGradingGameTests {
 
     /**
      * Without Dynamic Terrain anywhere on the classpath, LayeredMaterials.layeredFor(DIRT) must
-     * still resolve to Layered Slopes' real registered block: proof LayeredSlopeGradingMod's own
+     * still resolve to Layered Blocks' real registered block: proof LayeredSlopeGradingMod's own
      * static init -- not a copy living in some other, absent mod -- populated the registry.
      */
     @GameTest(template = "flat_platform")

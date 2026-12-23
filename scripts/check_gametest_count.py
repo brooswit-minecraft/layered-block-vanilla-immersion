@@ -24,11 +24,15 @@ class RuntimeEvidenceError(ValueError):
     """The GameTest log cannot prove a complete, non-trivial run."""
 
 
-EXPECTED_REQUIRED_TEST_COUNT = 23  # 5 standalone (MINECRAFT-511, +3 dirt-path lower/raise/reject MINECRAFT-569)
+EXPECTED_REQUIRED_TEST_COUNT = 42  # 5 standalone (MINECRAFT-511, +3 dirt-path lower/raise/reject MINECRAFT-569)
 # + 14 GradingToolInteractionGameTests (MINECRAFT-557)
 # + 4 cancellingTheAuthorizationEventLeavesBothEndsUnchanged/withNoListenerTheMoveStillSucceeds/
 # aListenerMutatingTheWorldDuringTheEventIsNotOverwrittenByAStalePlan/
 # aListenerRemovingOnlyTheSupportBlockIsNotOverwrittenByAStalePlan (MINECRAFT-510)
+# + 12 DynamicPathsGameTests (imported with Layered Slopes Dynamic Paths, MINECRAFT-512/515;
+#   namespace layeredslopedynamicpaths, enabled next to layeredslopegrading in build.gradle)
+# + 7 VanillaImmersionGameTests (one jar / hooks once / switch combinations / grading off /
+#   grading on with Dynamic Paths off / Smoothing with grading off / legacy config keys)
 
 
 def verify_runtime_log(log_text):
@@ -58,7 +62,7 @@ def main(argv):
         raise SystemExit(f"GameTest count guard failed: {error}") from error
     print(f"GameTest count guard passed: {passed} required cases "
           "(MINECRAFT-511 standalone + MINECRAFT-557 interaction-seam + MINECRAFT-510 "
-          "smoothing-authorization acceptance)")
+          "smoothing-authorization + Dynamic Paths + Vanilla Immersion acceptance)")
 
 
 if __name__ == "__main__":
