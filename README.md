@@ -64,6 +64,13 @@ Paths on. A world that already has the file keeps the value in it, including the
   Terrain (requires `layeredslopegrading`, calls `Smoothing` and
   `LayeredMaterials`). Nothing is known to require `layeredslopedynamicpaths`.
 
+## CurseForge and Nexus Mods
+
+GitHub releases are the original; other sites only get the same jar. CurseForge publishing is prepared but
+off (`curseforge_publishing=disabled` in `distribution.properties`), and it never starts by itself: see
+[docs/curseforge-publishing.md](docs/curseforge-publishing.md). Nexus Mods is done by hand with
+[docs/nexus-release-checklist.md](docs/nexus-release-checklist.md).
+
 # Grading (formerly Layered Slope Grading)
 
 Manual layer grading. Extracted from
