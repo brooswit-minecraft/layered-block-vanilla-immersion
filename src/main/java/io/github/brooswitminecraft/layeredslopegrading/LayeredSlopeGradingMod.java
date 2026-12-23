@@ -1,5 +1,6 @@
 package io.github.brooswitminecraft.layeredslopegrading;
 
+import io.github.brooswitminecraft.layeredslopedynamicpaths.DynamicPathsConfig;
 import io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_DIRT;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_DIRT_PATH;
@@ -38,6 +39,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 /**
  * Entry point for the manual grading tool, extracted from Dynamic Terrain (MINECRAFT-511).
@@ -150,6 +152,23 @@ public class LayeredSlopeGradingMod {
         }
         NeoForge.EVENT_BUS.addListener(this::registerCommands);
         NeoForge.EVENT_BUS.addListener(GradingTool::onRightClickBlock);
+        String version = modContainer.getModInfo().getVersion().toString();
+        NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, event -> logSwitches(version));
+    }
+
+    /**
+     * One line per server start with the effective state of both features and the values it came
+     * from, once the world's SERVER configs are loaded. Read-only: it changes no setting. CI's
+     * existing-world upgrade check reads it to prove what an upgraded world actually does.
+     */
+    private static void logSwitches(String version) {
+        LOGGER.info("Layered Block Vanilla Immersion {}: grading={} (grading={}), dynamicPaths={} (dynamicPaths={}, erosionEnabled={})",
+                version,
+                VanillaImmersionConfig.gradingActive() ? "on" : "off",
+                VanillaImmersionConfig.GRADING.get(),
+                VanillaImmersionConfig.dynamicPathsActive() ? "on" : "off",
+                VanillaImmersionConfig.DYNAMIC_PATHS.get(),
+                DynamicPathsConfig.EROSION_ENABLED.get());
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

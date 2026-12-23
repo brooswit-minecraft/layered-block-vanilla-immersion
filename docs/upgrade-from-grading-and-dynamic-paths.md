@@ -60,6 +60,15 @@ An old `erosionEnabled = false` is kept even though the new default is `true`: t
 tell a value you chose from one the old mod wrote by default, so it never overrides what is in
 the file.
 
+To see what a world ended up with, look for this line in the server log at each start:
+
+```
+Layered Block Vanilla Immersion 0.5.0: grading=on (grading=true), dynamicPaths=off (dynamicPaths=true, erosionEnabled=false)
+```
+
+CI's `existing-world-upgrade` job runs each row of the table above on a real dedicated server,
+first with the old jars and then with this one, and checks that line and both config files.
+
 ## If an old jar is left in `mods/`
 
 Remove both old jars anyway. What happens if one is left behind depends on which one

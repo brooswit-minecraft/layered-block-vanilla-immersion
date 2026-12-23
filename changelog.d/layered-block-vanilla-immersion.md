@@ -6,6 +6,8 @@ bump: minor
   `layeredslopedynamicpaths`. One install gives both Grading and Dynamic Paths.
 - New per-world switches file `layeredblockvanillaimmersion-server.toml` with `grading` and
   `dynamicPaths`, both `true` by default, to turn either feature off on its own.
+- One log line at each server start with whether Grading and Dynamic Paths are on, and the
+  config values that decided it.
 
 ### Changed
 - Display name is now "Layered Block Vanilla Immersion" (Dynamic Paths shows as "Layered Block

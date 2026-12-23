@@ -164,6 +164,237 @@ jobs:
           path: coinstall.log
           if-no-files-found: warn
 
+  # Existing-world upgrade on a real NeoForge dedicated server: a world first runs with the old
+  # standalone jars (Layered Slope Grading 0.4.0 and/or Layered Slopes Dynamic Paths 0.2.2, pinned
+  # by sha512, on Layered Blocks 0.3.0), then the old jars are replaced by the combined jar built at
+  # the version its release would get. scripts/check_world_upgrade.py then checks that the combined
+  # jar started once with both entries, the effective state it logged, that an existing
+  # layeredslopedynamicpaths-server.toml is byte-for-byte unchanged (or, for a world that never had
+  # Dynamic Paths, created with erosionEnabled = true), and that the new switches file has both
+  # switches on.
+  existing-world-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Had Grading only: Dynamic Paths is new and on.
+          - scenario: grading-only
+            old: grading
+            set_erosion: ""
+            expect_paths: "on"
+            paths_file: created
+          # Had Dynamic Paths only, with the false the old mod wrote by default: stays off.
+          - scenario: paths-only-default
+            old: paths
+            set_erosion: ""
+            expect_paths: "off"
+            paths_file: unchanged
+          # Had both, Dynamic Paths left at its old default false: stays off, Grading stays on.
+          - scenario: both-default
+            old: grading,paths
+            set_erosion: ""
+            expect_paths: "off"
+            paths_file: unchanged
+          # Had both, with Dynamic Paths explicitly turned on: stays on.
+          - scenario: both-paths-enabled
+            old: grading,paths
+            set_erosion: "true"
+            expect_paths: "on"
+            paths_file: unchanged
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Compute the version this commit's release would get
+        id: version
+        run: |
+          last_tag=$(python3 scripts/last_release_tag.py)
+          if [ -z "$last_tag" ]; then
+            echo "::error::no vX.Y.Z release tag reachable from HEAD"
+            exit 1
+          fi
+          last="${last_tag#v}"
+          fragments=$(git diff --name-only --diff-filter=A "$last_tag" HEAD -- changelog.d | grep -v '/README.md$' | grep '\.md$' || true)
+          if [ -n "$fragments" ]; then
+            # shellcheck disable=SC2086
+            version=$(python3 scripts/next_version.py "$last" $fragments | head -n1)
+          else
+            version=$(cd scripts && python3 -c 'import sys, next_version; print(next_version.bump_version(sys.argv[1], "patch"))' "$last")
+          fi
+          echo "Combined build version: $version (last release $last_tag)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build the combined jar at that version and fetch the pinned Layered Blocks jar
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./gradlew downloadLayeredSlopes jar --no-daemon "-Pmod_version=$VERSION"
+      - name: Download and verify the old standalone jars
+        run: |
+          mkdir -p legacy
+          curl -fsSL -o legacy/layeredslopegrading-0.4.0.jar https://github.com/brooswit-minecraft/layered-slope-grading/releases/download/v0.4.0/layeredslopegrading-0.4.0.jar
+          echo "61c07f29c4b98300df629f4f8ad5391604b1082fc88ef0c8bc883fcafffe5e2536e070beebd063e6c3ac1125243e4b552862067a13e803e995fdc39ed3ca6505  legacy/layeredslopegrading-0.4.0.jar" | sha512sum -c -
+          curl -fsSL -o legacy/layeredslopedynamicpaths-0.2.2.jar https://github.com/brooswit-minecraft/layered-slopes-dynamic-paths/releases/download/v0.2.2/layeredslopedynamicpaths-0.2.2.jar
+          echo "faf610a9597f3bda5ab8a0329dd574b214182fd1b584c85376e68cbcaec9bb26fe36734c11352f2ba096860dc0d90286102cfb26d428c0921977109e90015eb3  legacy/layeredslopedynamicpaths-0.2.2.jar" | sha512sum -c -
+      - name: Install a real NeoForge dedicated server
+        run: |
+          neo_version=$(grep '^neo_version=' gradle.properties | cut -d= -f2)
+          mkdir server && cd server
+          curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/${neo_version}/neoforge-${neo_version}-installer.jar"
+          java -jar installer.jar --installServer > installer.log 2>&1 || { cat installer.log; exit 1; }
+          echo "eula=true" > eula.txt
+          printf 'level-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\n' > server.properties
+          mkdir mods
+          cp ../build/layeredslopes/layeredslopes-*.jar mods/
+      - name: First run with the old jars (${{ matrix.scenario }})
+        env:
+          OLD: ${{ matrix.old }}
+        run: |
+          case ",$OLD," in *,grading,*) cp legacy/layeredslopegrading-0.4.0.jar server/mods/ ;; esac
+          case ",$OLD," in *,paths,*) cp legacy/layeredslopedynamicpaths-0.2.2.jar server/mods/ ;; esac
+          ls -la server/mods/
+          tools/world-upgrade/boot_and_stop.sh server old-run.log
+      - name: Turn Dynamic Paths on in the old file, as an operator would
+        if: matrix.set_erosion != ''
+        run: |
+          file=server/world/serverconfig/layeredslopedynamicpaths-server.toml
+          sed -i -E 's/^([[:space:]]*erosionEnabled[[:space:]]*=[[:space:]]*).*/\1true/' "$file"
+          grep -E '^[[:space:]]*erosionEnabled[[:space:]]*=[[:space:]]*true' "$file"
+      - name: Snapshot the world's serverconfig before the upgrade
+        run: mkdir -p before && cp -a server/world/serverconfig/. before/ 2>/dev/null || true; ls -la before
+      - name: Upgrade to the combined jar and run again
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          rm -f server/mods/layeredslopegrading-*.jar server/mods/layeredslopedynamicpaths-*.jar
+          cp "build/libs/layeredslopegrading-$VERSION.jar" server/mods/
+          ls -la server/mods/
+          tools/world-upgrade/boot_and_stop.sh server upgraded-run.log
+          mkdir -p after && cp -a server/world/serverconfig/. after/
+      - name: Check the upgraded world
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          EXPECT_PATHS: ${{ matrix.expect_paths }}
+          PATHS_FILE: ${{ matrix.paths_file }}
+        run: python3 scripts/check_world_upgrade.py server/upgraded-run.log before after "$VERSION" on "$EXPECT_PATHS" "$PATHS_FILE"
+      - name: Preserve upgrade evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: existing-world-upgrade-${{ matrix.scenario }}
+          path: |
+            server/old-run.log
+            server/upgraded-run.log
+            before/
+            after/
+          if-no-files-found: warn
+
+  # Known dependents built and tested against the combined jar, from their current main: Legacy
+  # Dynamic Terrain and Layered Slopes Dynamic Immersive Vehicles both require the
+  # layeredslopegrading mod id and call its Smoothing API (DIV compat also uses
+  # SmoothingAuthorizationEvent). Each one's own build, unit tests, GameTests and GameTest count
+  # guard run with -PlayeredslopeGradingLocalJar pointing at the combined jar. Legacy Dynamic
+  # Terrain pins Layered Blocks 0.2.0, which the combined jar no longer accepts, so it runs on the
+  # 0.3.0 jar this repo pins (the upgrade doc's minimum).
+  dependents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dependent: legacy-dynamic-terrain
+          - dependent: layered-slopes-dynamic-immersive-vehicles
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Compute the version this commit's release would get
+        id: version
+        run: |
+          last_tag=$(python3 scripts/last_release_tag.py)
+          if [ -z "$last_tag" ]; then
+            echo "::error::no vX.Y.Z release tag reachable from HEAD"
+            exit 1
+          fi
+          last="${last_tag#v}"
+          fragments=$(git diff --name-only --diff-filter=A "$last_tag" HEAD -- changelog.d | grep -v '/README.md$' | grep '\.md$' || true)
+          if [ -n "$fragments" ]; then
+            # shellcheck disable=SC2086
+            version=$(python3 scripts/next_version.py "$last" $fragments | head -n1)
+          else
+            version=$(cd scripts && python3 -c 'import sys, next_version; print(next_version.bump_version(sys.argv[1], "patch"))' "$last")
+          fi
+          echo "Combined build version: $version (last release $last_tag)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build the combined jar at that version and fetch the pinned Layered Blocks jar
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./gradlew downloadLayeredSlopes jar --no-daemon "-Pmod_version=$VERSION"
+      - name: Check out ${{ matrix.dependent }} (main)
+        uses: actions/checkout@v4
+        with:
+          repository: brooswit-minecraft/${{ matrix.dependent }}
+          path: dependent
+      - name: Read the dependent's pinned DIV ref
+        if: matrix.dependent == 'layered-slopes-dynamic-immersive-vehicles'
+        id: divpin
+        run: echo "ref=$(grep '^div_pinned_ref=' dependent/gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+      - name: Check out DIV at that ref
+        if: matrix.dependent == 'layered-slopes-dynamic-immersive-vehicles'
+        uses: actions/checkout@v4
+        with:
+          repository: brooswit-minecraft/dynamic-immersive-vehicles
+          ref: ${{ steps.divpin.outputs.ref }}
+          path: div
+      - name: Set up Gradle 8.8 for DIV
+        if: matrix.dependent == 'layered-slopes-dynamic-immersive-vehicles'
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.8'
+      - name: Build DIV
+        if: matrix.dependent == 'layered-slopes-dynamic-immersive-vehicles'
+        working-directory: div
+        run: gradle --no-daemon --stacktrace clean build -x test
+      - name: Build and test the dependent against the combined jar
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DEPENDENT: ${{ matrix.dependent }}
+        run: |
+          set -o pipefail
+          grading="-PlayeredslopeGradingLocalJar=$GITHUB_WORKSPACE/build/libs/layeredslopegrading-$VERSION.jar"
+          core_jar=$(ls "$GITHUB_WORKSPACE"/build/layeredslopes/layeredslopes-*.jar)
+          build_args=("$grading")
+          run_args=("$grading")
+          if [ "$DEPENDENT" = legacy-dynamic-terrain ]; then
+            build_args+=("-PlayeredslopesLocalJar=$core_jar")
+            run_args+=("-PlayeredslopesLocalJar=$core_jar")
+          else
+            div_jar=$(readlink -f div/build/libs/dynamic-immersive-vehicles-*.jar)
+            build_args+=("-PdivLocalJar=$div_jar")
+          fi
+          cd dependent
+          ./gradlew build --no-daemon "${build_args[@]}"
+          ./gradlew runGameTestServer --no-daemon "${run_args[@]}" 2>&1 | tee gametest.log
+          python3 scripts/check_gametest_count.py gametest.log
+      - name: Preserve dependent evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependent-${{ matrix.dependent }}
+          path: dependent/gametest.log
+          if-no-files-found: warn
+
   release-gate:
     uses: brooswit-factory/release-gate/.github/workflows/gate.yml@v1
     with:
