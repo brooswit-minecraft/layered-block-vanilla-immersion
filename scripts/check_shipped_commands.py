@@ -38,9 +38,10 @@ def main():
 
         neoforge.set_mods(root, args.mod, args.layered_blocks)
         with neoforge.Server(root) as server:
+            # The mod reports its settings just after "Done", so read the log once a command has answered.
+            server.run(SMOOTH, neoforge.NO_SUCH_COMMAND)
             if not any("Layered Block Vanilla Immersion" in line and "grading=on" in line for line in server.log):
                 raise RuntimeError("The shipped mod did not report grading=on")
-            server.run(SMOOTH, neoforge.NO_SUCH_COMMAND)
         print("Verified: the shipped jar starts with grading on and has no test command", flush=True)
 
         neoforge.set_mods(root, args.mod, args.layered_blocks, args.qa_fixture)
