@@ -7,8 +7,8 @@ Layered Block Vanilla Immersion replaces two separate mods with one jar:
 | Layered Slope Grading, `layeredslopegrading-<v>.jar` (mod id `layeredslopegrading`, last standalone release 0.4.0) | Layered Block Vanilla Immersion, `layeredslopegrading-<v>.jar` (one jar, two mod entries: `layeredslopegrading` and `layeredslopedynamicpaths`) |
 | Layered Slopes Dynamic Paths, `layeredslopedynamicpaths-<v>.jar` (mod id `layeredslopedynamicpaths`, last standalone release 0.2.2) | |
 
-Both features are on by default and can be switched off separately. Your existing config
-files are not rewritten.
+Both features are on by default and can be switched off separately. Every value in your
+existing config files is kept.
 
 ## Steps for pack makers and server operators
 
@@ -26,8 +26,9 @@ files are not rewritten.
    to update Layered Blocks too.
 5. Start the server once. In the server's `config/` folder (NeoForge 21.1 keeps SERVER configs
    there; a copy in `<world>/serverconfig/` overrides it for that one world):
-   - `layeredslopedynamicpaths-server.toml` is kept exactly as it was (same name, keys and
-     values).
+   - `layeredslopedynamicpaths-server.toml` keeps its name and every key and value. NeoForge logs
+     `Configuration file ... is not correct. Correcting` once and rewrites the file's comments,
+     because the `erosionEnabled` comment and default changed. The values in it are not changed.
    - `layeredblockvanillaimmersion-server.toml` is created with `grading = true` and
      `dynamicPaths = true`.
    - Files in the pack's `defaultconfigs/` folder are still used when a config file doesn't exist

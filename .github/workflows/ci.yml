@@ -169,9 +169,10 @@ jobs:
   # by sha512, on Layered Blocks 0.3.0), then the old jars are replaced by the combined jar built at
   # the version its release would get. scripts/check_world_upgrade.py then checks that the combined
   # jar started once with both entries, the effective state it logged, that an existing
-  # layeredslopedynamicpaths-server.toml is byte-for-byte unchanged (or, for a world that never had
-  # Dynamic Paths, created with erosionEnabled = true), and that the new switches file has both
-  # switches on.
+  # layeredslopedynamicpaths-server.toml keeps every key and value (NeoForge rewrites its comments,
+  # since erosionEnabled's comment and default changed), or, for a world that never had Dynamic
+  # Paths, is created with erosionEnabled = true, and that the new switches file has both switches
+  # on. SERVER configs live in the server's config/ folder on NeoForge 21.1.
   existing-world-upgrade:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -190,19 +191,19 @@ jobs:
             old: paths
             set_erosion: ""
             expect_paths: "off"
-            paths_file: unchanged
+            paths_file: kept
           # Had both, Dynamic Paths left at its old default false: stays off, Grading stays on.
           - scenario: both-default
             old: grading,paths
             set_erosion: ""
             expect_paths: "off"
-            paths_file: unchanged
+            paths_file: kept
           # Had both, with Dynamic Paths explicitly turned on: stays on.
           - scenario: both-paths-enabled
             old: grading,paths
             set_erosion: "true"
             expect_paths: "on"
-            paths_file: unchanged
+            paths_file: kept
     steps:
       - uses: actions/checkout@v4
         with:
@@ -281,7 +282,10 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           EXPECT_PATHS: ${{ matrix.expect_paths }}
           PATHS_FILE: ${{ matrix.paths_file }}
-        run: python3 scripts/check_world_upgrade.py server/upgraded-run.log before after "$VERSION" on "$EXPECT_PATHS" "$PATHS_FILE"
+        run: |
+          echo "--- how the upgrade changed config/ (NeoForge rewrites comments; values must stay) ---"
+          diff -ru before after || true
+          python3 scripts/check_world_upgrade.py server/upgraded-run.log before after "$VERSION" on "$EXPECT_PATHS" "$PATHS_FILE"
       - name: Preserve upgrade evidence
         if: always()
         uses: actions/upload-artifact@v4

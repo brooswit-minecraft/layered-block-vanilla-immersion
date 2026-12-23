@@ -7,18 +7,21 @@ NeoForge 21.1 keeps SERVER configs; world/serverconfig/ only holds per-world ove
 before and after the upgrade and reads the second boot's log:
 
 - the combined jar started once, with both mod entries, and logged the expected effective state;
-- an existing layeredslopedynamicpaths-server.toml is byte-for-byte unchanged, or (if the world
-  never had one) is created with erosionEnabled = true;
+- an existing layeredslopedynamicpaths-server.toml keeps every key and value it had, or (if the
+  world never had one) is created with erosionEnabled = true. NeoForge rewrites that file's
+  comments on the first start, because the erosionEnabled comment and default changed; only the
+  values are a world's choices;
 - layeredblockvanillaimmersion-server.toml is new, with grading = true and dynamicPaths = true.
 
 Usage:
   check_world_upgrade.py LOG BEFORE_DIR AFTER_DIR VERSION GRADING PATHS PATHS_FILE
     GRADING, PATHS: on | off (the effective state the log must report)
-    PATHS_FILE: unchanged | created
+    PATHS_FILE: kept (every value kept) | created
 """
 import pathlib
 import re
 import sys
+import tomllib
 
 PATHS_FILE = "layeredslopedynamicpaths-server.toml"
 SWITCHES_FILE = "layeredblockvanillaimmersion-server.toml"
@@ -27,6 +30,18 @@ SWITCHES_FILE = "layeredblockvanillaimmersion-server.toml"
 def toml_bool(text, key):
     match = re.search(r"^\s*" + re.escape(key) + r"\s*=\s*(true|false)\s*$", text, re.MULTILINE)
     return None if match is None else match.group(1) == "true"
+
+
+def flatten(text, prefix=""):
+    """Every key of a TOML document as dotted path -> value; comments are dropped."""
+    def walk(table, path):
+        for key, value in table.items():
+            dotted = f"{path}.{key}" if path else key
+            if isinstance(value, dict):
+                yield from walk(value, dotted)
+            else:
+                yield dotted, value
+    return dict(walk(tomllib.loads(text), prefix))
 
 
 def state_lines(log, version):
@@ -63,11 +78,18 @@ def check(log, before, after, version, grading, paths, paths_file):
                 errors.append(f"{SWITCHES_FILE}: expected {key} = true")
 
     old, new = before.get(PATHS_FILE), after.get(PATHS_FILE)
-    if paths_file == "unchanged":
+    if paths_file == "kept":
         if old is None:
             errors.append(f"{PATHS_FILE} did not exist before the upgrade")
-        elif new != old:
-            errors.append(f"{PATHS_FILE} changed during the upgrade")
+        elif new is None:
+            errors.append(f"{PATHS_FILE} disappeared during the upgrade")
+        else:
+            before_values, after_values = flatten(old.decode()), flatten(new.decode())
+            for key, value in before_values.items():
+                if key not in after_values:
+                    errors.append(f"{PATHS_FILE}: {key} was removed (was {value!r})")
+                elif after_values[key] != value:
+                    errors.append(f"{PATHS_FILE}: {key} changed from {value!r} to {after_values[key]!r}")
     else:
         if old is not None:
             errors.append(f"{PATHS_FILE} already existed before the upgrade")
@@ -91,7 +113,8 @@ def main(argv):
     for error in errors:
         print(f"::error::{error}")
     if not errors:
-        print(f"World upgrade OK: grading={grading}, dynamicPaths={paths}, {PATHS_FILE} {paths_file}")
+        detail = "created with erosionEnabled = true" if paths_file == "created" else "kept every value"
+        print(f"World upgrade OK: grading={grading}, dynamicPaths={paths}, {PATHS_FILE} {detail}")
     return 1 if errors else 0
 
 
