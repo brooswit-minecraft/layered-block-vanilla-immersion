@@ -17,7 +17,7 @@ NeoForge 1.21.1, Java 21. MIT licensed. Requires Layered Blocks.
 |---|---|
 | Jar | `layeredslopegrading-<version>.jar` (file name unchanged, so existing download links and pins keep working) |
 | Mod ids (both in the one jar) | `layeredslopegrading` (primary entry, "Layered Block Vanilla Immersion") and `layeredslopedynamicpaths` ("Layered Block Vanilla Immersion: Dynamic Paths") |
-| Config files (all SERVER, per world) | `layeredblockvanillaimmersion-server.toml` (new switches), `layeredslopedynamicpaths-server.toml` (unchanged) |
+| Config files (all SERVER, in `config/`, overridable per world) | `layeredblockvanillaimmersion-server.toml` (new switches), `layeredslopedynamicpaths-server.toml` (unchanged) |
 
 This repository is still named `layered-slope-grading`; it hosts the combined mod
 because other mods depend on its `Smoothing` service. Dynamic Paths was imported

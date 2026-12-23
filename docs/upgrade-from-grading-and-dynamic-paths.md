@@ -24,13 +24,14 @@ files are not rewritten.
 4. Keep Layered Blocks (mod id `layeredslopes`) at 0.3.0 or newer. Grading already required
    0.3.0; standalone Dynamic Paths accepted 0.2.0, so a pack that only had Dynamic Paths may need
    to update Layered Blocks too.
-5. Start the server once. Per world, in `<world>/serverconfig/`:
+5. Start the server once. In the server's `config/` folder (NeoForge 21.1 keeps SERVER configs
+   there; a copy in `<world>/serverconfig/` overrides it for that one world):
    - `layeredslopedynamicpaths-server.toml` is kept exactly as it was (same name, keys and
      values).
    - `layeredblockvanillaimmersion-server.toml` is created with `grading = true` and
      `dynamicPaths = true`.
-   - Files in the pack's `defaultconfigs/` folder are used for new worlds as before, including a
-     `defaultconfigs/layeredblockvanillaimmersion-server.toml` if you ship one.
+   - Files in the pack's `defaultconfigs/` folder are still used when a config file doesn't exist
+     yet, including a `defaultconfigs/layeredblockvanillaimmersion-server.toml` if you ship one.
 6. Check what each world will do using the table below, and change a switch if needed.
 
 ## The switches

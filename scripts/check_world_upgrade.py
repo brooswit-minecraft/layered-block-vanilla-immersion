@@ -2,7 +2,8 @@
 """Checks one existing-world upgrade run (CI job existing-world-upgrade).
 
 A real NeoForge dedicated server first ran a world with the old standalone jars, then again with
-only the Layered Block Vanilla Immersion jar. This compares the world's serverconfig/ folder from
+only the Layered Block Vanilla Immersion jar. This compares the server's config/ folder (where
+NeoForge 21.1 keeps SERVER configs; world/serverconfig/ only holds per-world overrides) from
 before and after the upgrade and reads the second boot's log:
 
 - the combined jar started once, with both mod entries, and logged the expected effective state;

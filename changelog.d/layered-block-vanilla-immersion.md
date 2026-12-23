@@ -4,7 +4,7 @@ bump: minor
 - Layered Block Vanilla Immersion: this jar now also contains Dynamic Paths (formerly the separate
   Layered Slopes Dynamic Paths mod), as a second mod entry with its unchanged mod id
   `layeredslopedynamicpaths`. One install gives both Grading and Dynamic Paths.
-- New per-world switches file `layeredblockvanillaimmersion-server.toml` with `grading` and
+- New SERVER switches file `layeredblockvanillaimmersion-server.toml` with `grading` and
   `dynamicPaths`, both `true` by default, to turn either feature off on its own.
 - One log line at each server start with whether Grading and Dynamic Paths are on, and the
   config values that decided it.

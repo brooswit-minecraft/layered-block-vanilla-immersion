@@ -262,11 +262,11 @@ jobs:
       - name: Turn Dynamic Paths on in the old file, as an operator would
         if: matrix.set_erosion != ''
         run: |
-          file=server/world/serverconfig/layeredslopedynamicpaths-server.toml
+          file=server/config/layeredslopedynamicpaths-server.toml
           sed -i -E 's/^([[:space:]]*erosionEnabled[[:space:]]*=[[:space:]]*).*/\1true/' "$file"
           grep -E '^[[:space:]]*erosionEnabled[[:space:]]*=[[:space:]]*true' "$file"
-      - name: Snapshot the world's serverconfig before the upgrade
-        run: mkdir -p before && cp -a server/world/serverconfig/. before/ 2>/dev/null || true; ls -la before
+      - name: Snapshot the server config folder before the upgrade
+        run: mkdir -p before && cp -a server/config/*.toml before/ 2>/dev/null || true; ls -la before
       - name: Upgrade to the combined jar and run again
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -275,7 +275,7 @@ jobs:
           cp "build/libs/layeredslopegrading-$VERSION.jar" server/mods/
           ls -la server/mods/
           tools/world-upgrade/boot_and_stop.sh server upgraded-run.log
-          mkdir -p after && cp -a server/world/serverconfig/. after/
+          mkdir -p after && cp -a server/config/*.toml after/
       - name: Check the upgraded world
         env:
           VERSION: ${{ steps.version.outputs.version }}
