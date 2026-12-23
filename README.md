@@ -40,7 +40,7 @@ start):
 
 | Key | Default | Effect |
 |---|---|---|
-| `grading` | `true` | Pickaxe pull / shovel push grading. When `false`, pickaxes and shovels act as in vanilla. The `Smoothing` service other mods use, and the `/dtsmooth` debug command, keep working either way. |
+| `grading` | `true` | Pickaxe pull / shovel push grading. When `false`, pickaxes and shovels act as in vanilla. The `Smoothing` service other mods use keeps working either way. |
 | `dynamicPaths` | `true` | Footfall and landing erosion. Runs only if `erosionEnabled` in `layeredslopedynamicpaths-server.toml` is also `true`. |
 
 `layeredslopedynamicpaths-server.toml` keeps every key, range and file name of the
@@ -94,7 +94,7 @@ extractions.
   flatten-to-path. Hoes are untouched and still till.
 - **`Smoothing`** — the `smooth()`/`canSmooth()` orchestrator that actually
   moves one layer of material from a block into a neighbour. Takes a
-  `disturb` flag: `false` for manual grading and the debug command (grass
+  `disturb` flag: `false` for manual grading (grass
   keeps its grass top while graded), `true` for erosion (grass settles to
   dirt). This mod always calls it with `disturb=false`.
 - **`SmoothRules`** — the pure, Minecraft-type-free decision for one
@@ -107,8 +107,10 @@ extractions.
   directly.
 - **`Heading`** — a Minecraft-type-free horizontal heading used to pick
   which neighbour `GradingTool` grades into.
-- The `/dtsmooth <pos> <direction>` debug command (op-only), name
-  unchanged from Dynamic Terrain for compatibility.
+
+The mod has no commands of its own. The test command `/dtsmooth <pos>
+<direction>` is in a separate test mod, `build/fixtures/layeredslopegrading-qa-fixture-<version>.jar`,
+which the build makes for QA and CI and which is never released.
 
 ## Grading's dependency pairing
 

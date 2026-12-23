@@ -14,7 +14,7 @@ public final class Settling {
 
     /**
      * @param disturb whether this move counts as disturbance (erosion) rather
-     *     than manual grading or the debug command — the shared opt-in both
+     *     than manual grading — the shared opt-in both
      *     erosion callers set and both non-erosion callers leave off
      * @param sourceIsGrass whether the material leaving the source is grass
      * @param kind what the destination cell is relative to the source

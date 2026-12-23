@@ -184,6 +184,30 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
+// Test-only commands for QA and CI, in their own small mod: build/fixtures/<mod_id>-qa-fixture-
+// <version>.jar. It is never in build/libs, so no release or upload step can pick it up.
+sourceSets {
+    qaFixture {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+}
+tasks.named("processQaFixtureResources", ProcessResources) {
+    def replaceProperties = [mod_version: modVersion]
+    inputs.properties replaceProperties
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand replaceProperties
+    }
+}
+def qaFixtureJar = tasks.register("qaFixtureJar", Jar) {
+    from(sourceSets.qaFixture.output)
+    archiveBaseName = "${mod_id}-qa-fixture"
+    archiveVersion = modVersion
+    destinationDirectory = layout.buildDirectory.dir("fixtures")
+}
+tasks.named("assemble") {
+    dependsOn qaFixtureJar
+}
+
 // MINECRAFT-557: a disposable, CI-only real client+server acceptance proving GradingTool's
 // client-side interaction seam (MultiPlayerGameMode#useItemOn, the exact client-prediction path
 // a real click uses) cancels an eligible shovel click without locally predicting a mutation,

@@ -41,7 +41,7 @@ existing config files is kept.
 
 | Key | Default | When `false` |
 |---|---|---|
-| `grading` | `true` | Right-clicking with a pickaxe or shovel behaves as in vanilla (shovels make paths again). The `Smoothing` service that other mods use, and the op-only `/dtsmooth` debug command, keep working. |
+| `grading` | `true` | Right-clicking with a pickaxe or shovel behaves as in vanilla (shovels make paths again). The `Smoothing` service that other mods use keeps working. |
 | `dynamicPaths` | `true` | No footfall or landing erosion, whatever `layeredslopedynamicpaths-server.toml` says. |
 
 Dynamic Paths runs only while `dynamicPaths = true` **and** `erosionEnabled = true` in

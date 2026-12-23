@@ -1,0 +1,17 @@
+# Test-only fixture mod for QA and CI boot checks. Built into build/fixtures, never released.
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="layeredslopegrading_qa_fixture"
+version="${mod_version}"
+displayName="Layered Block Vanilla Immersion QA test fixture"
+description='''Test-only operator command that moves one layer. Not part of Layered Block Vanilla Immersion and never released.'''
+
+[[dependencies.layeredslopegrading_qa_fixture]]
+    modId="layeredslopegrading"
+    type="required"
+    versionRange="[${mod_version}]"
+    ordering="AFTER"
+    side="BOTH"
