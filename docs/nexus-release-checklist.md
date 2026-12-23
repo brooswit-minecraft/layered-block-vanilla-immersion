@@ -10,8 +10,8 @@ AI rules apply in full from January 2, 2027.
 ## Before the first page
 
 - [ ] The release exists on GitHub and is the one to list.
-- [ ] Layered Blocks 0.3.0 or newer has its own Nexus page, published and working. This mod needs it.
-- [ ] It is a release after 0.5.0, so the `/dtsmooth` test command isn't in it. See
+- [x] Layered Blocks 0.3.0 or newer is on Nexus, as this mod needs: [mod 1624](https://www.nexusmods.com/minecraft/mods/1624) has 0.8.0.
+- [ ] It is 0.6.0 or newer, so the `/dtsmooth` test command isn't in it. See
       `docs/curseforge-publishing.md`.
 - [ ] The account's owner has read Nexus's terms and [file submission guidelines][rules].
 - [ ] Every claim in the description is true of this version. Nexus prohibits misleading descriptions.
@@ -19,8 +19,8 @@ AI rules apply in full from January 2, 2027.
 ## Get the exact file
 
 - [ ] Download `layeredslopegrading-<version>.jar` from the GitHub release. Don't rebuild it.
-- [ ] Check its sha256 against the one GitHub shows beside the file. For 0.5.0 it is
-      `b7e537ed308471357205b580ca2303efd9464c9fc2a2530dc6b04eaf31ace7e2`.
+- [ ] Check its sha256 against the one GitHub shows beside the file. For 0.6.0 it is
+      `fd59d5a740e6fb540278af21c15c0945d3ea0a41f88a383cce8c826ad836f354`.
 - [ ] If the upload form takes a `.jar`, upload that file as it is. If it wants an archive, put only the
       untouched jar in a `.zip`. Nexus recommends zip or 7z over rar, and refuses password-protected files.
       Nexus also refuses "additional archives inside the mod structure". If it quarantines the zip because of
@@ -28,10 +28,13 @@ AI rules apply in full from January 2, 2027.
 
 ## Fill in the page
 
+Paste the fields, requirements, summary and description from [nexus-listing.md](nexus-listing.md), which follows
+the points below.
+
 - [ ] Game: Minecraft. Name: Layered Block Vanilla Immersion. Version: the same as on GitHub.
 - [ ] Near the top, say "Minecraft 1.21.1, NeoForge 21.1.250 or newer", and to install it on the server and every client.
-- [ ] Required mods: Layered Blocks 0.3.0 or newer, as a requirement linked to its own official page. Don't upload
-      its jar here.
+- [ ] Required mods: Layered Blocks 0.3.0 or newer, as a Nexus requirement: mod 1624. Don't upload its
+      jar here.
 - [ ] Near the top, say that both features change terrain and are on by default: pickaxes and shovels move layers,
       and walking wears the ground into paths. Name the two switches in `layeredblockvanillaimmersion-server.toml`.
 - [ ] Say that this one jar replaces Layered Slope Grading and Layered Slopes Dynamic Paths, and that the old
@@ -62,10 +65,12 @@ Nexus requires disclosure and allows AI-made mods when the tag is right. Its [AI
 - [ ] The account's owner reads the whole page, then publishes it.
 - [ ] After the virus scan, download the file from the page and compare the jar's sha256 again.
 - [ ] Install that download and Layered Blocks on a clean NeoForge 1.21.1 server and client, and start both.
-- [ ] Add the page's link to the README in a pull request.
+- [ ] In a pull request, add the page's link to the README and its number to `nexus_mod_id` in
+      `distribution.properties`.
 
 ## Each later release
 
+- [ ] Update the version, file and SHA-256 in [nexus-listing.md](nexus-listing.md).
 - [ ] Repeat "Get the exact file" and "Publish and check".
 - [ ] Upload the new version, move the previous main file to old files, and add the changelog.
 - [ ] Check that the tags and requirements are still right.
