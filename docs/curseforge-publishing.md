@@ -9,13 +9,11 @@ Nothing starts it automatically. GitHub releases continue on their own, and none
 Layered Blocks comes first. Layered Block Vanilla Immersion requires it, so nothing can be sent
 until Layered Blocks has its own approved CurseForge project.
 
-## Decide first: test commands
+## Commands
 
-The jar still has one operator command made for debugging: `/dtsmooth <pos> <direction>` moves one layer, the
-same way the pickaxe and shovel do.
-CurseForge's rules, read on December 23, 2026, don't mention such commands. Dynamic Atmosphere moved its own into
-a separate test-only mod before listing. Decide the same question here before the first `send`, and don't hide the
-commands to get past a review.
+The released mod has no commands of its own. The test command `/dtsmooth <pos> <direction>` is in a separate
+test-only mod in `build/fixtures`, which no release step uploads. CI starts a real server with the built jar and
+checks both. Releases up to 0.5.0 still have the command, so list a later one.
 
 ## What each run does
 

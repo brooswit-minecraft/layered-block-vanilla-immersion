@@ -46,8 +46,7 @@ public final class Smoothing {
     /**
      * @param disturb whether this move counts as disturbance: grass-group material
      *     settles as dirt on both ends instead of keeping a grass top. Erosion
-     *     disturbs; manual grading and the debug command do not (grass keeps its
-     *     grass top while graded).
+     *     disturbs; manual grading does not (grass keeps its grass top while graded).
      * @return true if a layer moved, false if the move was rejected, including a rejection by a
      *     {@link SmoothingAuthorizationEvent} listener (e.g. a claim/protection mod) cancelling
      *     the move before either end is touched -- indistinguishable from any other rejection --

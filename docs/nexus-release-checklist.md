@@ -11,8 +11,8 @@ AI rules apply in full from January 2, 2027.
 
 - [ ] The release exists on GitHub and is the one to list.
 - [ ] Layered Blocks 0.3.0 or newer has its own Nexus page, published and working. This mod needs it.
-- [ ] It is decided whether the `/dtsmooth` debug command
-      stays in the released jar. See `docs/curseforge-publishing.md`.
+- [ ] It is a release after 0.5.0, so the `/dtsmooth` test command isn't in it. See
+      `docs/curseforge-publishing.md`.
 - [ ] The account's owner has read Nexus's terms and [file submission guidelines][rules].
 - [ ] Every claim in the description is true of this version. Nexus prohibits misleading descriptions.
 

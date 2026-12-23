@@ -11,8 +11,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * {@code layeredslopedynamicpaths-server.toml} with all its keys and values, and nothing here
  * rewrites them. See {@link VanillaImmersionSwitches} for how the switches combine with them.
  *
- * <p>The {@link Smoothing} service (and {@link LayeredMaterials}, {@link
- * SmoothingAuthorizationEvent} and the {@code /dtsmooth} debug command) is deliberately NOT gated
+ * <p>The {@link Smoothing} service (and {@link LayeredMaterials} and {@link
+ * SmoothingAuthorizationEvent}) is deliberately NOT gated
  * by {@code grading}: other mods (Dynamic Terrain, Layered Slopes Dynamic Immersive Vehicles) call
  * it directly and must keep working when the player-facing grading tool is switched off.
  */
