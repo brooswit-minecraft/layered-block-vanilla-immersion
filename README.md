@@ -69,7 +69,8 @@ Paths on. A world that already has the file keeps the value in it, including the
 GitHub releases are the original; other sites only get the same jar. CurseForge publishing is prepared but
 off (`curseforge_publishing=disabled` in `distribution.properties`), and it never starts by itself: see
 [docs/curseforge-publishing.md](docs/curseforge-publishing.md). Nexus Mods is done by hand with
-[docs/nexus-release-checklist.md](docs/nexus-release-checklist.md).
+[docs/nexus-release-checklist.md](docs/nexus-release-checklist.md). The page's text is ready in
+[docs/nexus-listing.md](docs/nexus-listing.md); it isn't published yet.
 
 # Grading (formerly Layered Slope Grading)
 
