@@ -48,7 +48,7 @@ jobs:
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: layered-slope-grading
+          name: layered-block-vanilla-immersion
           path: build/libs/*.jar
           if-no-files-found: error
 
@@ -75,7 +75,7 @@ jobs:
             expect: superseded
             legacy_version: 0.4.0
             jar: layeredslopegrading-0.4.0.jar
-            url: https://github.com/brooswit-minecraft/layered-slope-grading/releases/download/v0.4.0/layeredslopegrading-0.4.0.jar
+            url: https://github.com/brooswit-minecraft/layered-block-vanilla-immersion/releases/download/v0.4.0/layeredslopegrading-0.4.0.jar
             sha512: 61c07f29c4b98300df629f4f8ad5391604b1082fc88ef0c8bc883fcafffe5e2536e070beebd063e6c3ac1125243e4b552862067a13e803e995fdc39ed3ca6505
           - modid: layeredslopedynamicpaths
             expect: refused
@@ -238,7 +238,7 @@ jobs:
       - name: Download and verify the old standalone jars
         run: |
           mkdir -p legacy
-          curl -fsSL -o legacy/layeredslopegrading-0.4.0.jar https://github.com/brooswit-minecraft/layered-slope-grading/releases/download/v0.4.0/layeredslopegrading-0.4.0.jar
+          curl -fsSL -o legacy/layeredslopegrading-0.4.0.jar https://github.com/brooswit-minecraft/layered-block-vanilla-immersion/releases/download/v0.4.0/layeredslopegrading-0.4.0.jar
           echo "61c07f29c4b98300df629f4f8ad5391604b1082fc88ef0c8bc883fcafffe5e2536e070beebd063e6c3ac1125243e4b552862067a13e803e995fdc39ed3ca6505  legacy/layeredslopegrading-0.4.0.jar" | sha512sum -c -
           curl -fsSL -o legacy/layeredslopedynamicpaths-0.2.2.jar https://github.com/brooswit-minecraft/layered-slopes-dynamic-paths/releases/download/v0.2.2/layeredslopedynamicpaths-0.2.2.jar
           echo "faf610a9597f3bda5ab8a0329dd574b214182fd1b584c85376e68cbcaec9bb26fe36734c11352f2ba096860dc0d90286102cfb26d428c0921977109e90015eb3  legacy/layeredslopedynamicpaths-0.2.2.jar" | sha512sum -c -
