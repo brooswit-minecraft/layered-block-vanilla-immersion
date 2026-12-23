@@ -313,7 +313,7 @@ jobs:
       matrix:
         include:
           - dependent: legacy-dynamic-terrain
-          - dependent: layered-slopes-dynamic-immersive-vehicles
+          - dependent: layered-blocks-dynamic-immersive-vehicles
     steps:
       - uses: actions/checkout@v4
         with:
@@ -351,23 +351,23 @@ jobs:
           repository: brooswit-minecraft/${{ matrix.dependent }}
           path: dependent
       - name: Read the dependent's pinned DIV ref
-        if: matrix.dependent == 'layered-slopes-dynamic-immersive-vehicles'
+        if: matrix.dependent == 'layered-blocks-dynamic-immersive-vehicles'
         id: divpin
         run: echo "ref=$(grep '^div_pinned_ref=' dependent/gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
       - name: Check out DIV at that ref
-        if: matrix.dependent == 'layered-slopes-dynamic-immersive-vehicles'
+        if: matrix.dependent == 'layered-blocks-dynamic-immersive-vehicles'
         uses: actions/checkout@v4
         with:
           repository: brooswit-minecraft/dynamic-immersive-vehicles
           ref: ${{ steps.divpin.outputs.ref }}
           path: div
       - name: Set up Gradle 8.8 for DIV
-        if: matrix.dependent == 'layered-slopes-dynamic-immersive-vehicles'
+        if: matrix.dependent == 'layered-blocks-dynamic-immersive-vehicles'
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.8'
       - name: Build DIV
-        if: matrix.dependent == 'layered-slopes-dynamic-immersive-vehicles'
+        if: matrix.dependent == 'layered-blocks-dynamic-immersive-vehicles'
         working-directory: div
         run: gradle --no-daemon --stacktrace clean build -x test
       - name: Build and test the dependent against the combined jar
