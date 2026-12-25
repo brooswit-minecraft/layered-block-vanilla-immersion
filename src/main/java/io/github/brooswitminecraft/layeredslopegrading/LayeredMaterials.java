@@ -81,8 +81,11 @@ public final class LayeredMaterials {
     }
 
     /**
-     * The layered variant of a base block, or null if it has none. Null for every block that isn't
-     * registered from code until a world's data is loaded, because tags and the shared list come with it.
+     * The layered variant of a base block, or null if it has none.
+     *
+     * <p>Ask when you need the answer and don't keep it. Apart from pairs registered from code, tags and
+     * the shared list say it, and those are loaded with a world: until then, for example during mod setup,
+     * this is null for them, and {@code /reload} or joining another server can change it.
      */
     public static LayeredBlock layeredFor(Block base) {
         Supplier<? extends LayeredBlock> registered = LAYERED_BY_BASE.get(base);

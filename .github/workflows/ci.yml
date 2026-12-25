@@ -52,12 +52,13 @@ jobs:
           path: build/libs/*.jar
           if-no-files-found: error
 
-      - name: Upload the test-only QA fixture (never released)
+      - name: Upload the test-only fixture mods (never released)
         uses: actions/upload-artifact@v4
         with:
           name: qa-fixture
           path: |
             build/fixtures/*.jar
+            build/second-mod/*.jar
             build/layeredslopes/*.jar
           if-no-files-found: error
 
@@ -107,6 +108,41 @@ jobs:
           path: qa
       - name: Check the shipped jar's commands on a real server
         run: python3 scripts/check_shipped_commands.py shipped/*.jar --qa-fixture qa/fixtures/*.jar --layered-blocks qa/layeredslopes/*.jar
+
+  # Another mod's own ground, a data pack, /reload and a restart, on a real server with the built jar: see
+  # the script. Runs with the oldest Layered Blocks this mod accepts and with a newer one.
+  second-mod:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        layered-blocks: [oldest, "0.13.0"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: layered-block-vanilla-immersion
+          path: shipped
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa-fixture
+          path: qa
+      - name: Use Layered Blocks 0.13.0 instead
+        if: matrix.layered-blocks == '0.13.0'
+        run: |
+          rm qa/layeredslopes/*.jar
+          curl -fsSL --retry 5 --retry-all-errors -o qa/layeredslopes/layeredslopes-0.13.0.jar https://github.com/brooswit-minecraft/layered-blocks/releases/download/v0.13.0/layeredslopes-0.13.0.jar
+          echo "27c6f574d6500582dbfb8f453663ecb7219f3cfab69f3e3be85bebf2412234fd47e997d3a756f1971e66f95fe7ee3fce927bd5137f3aebaafa0e3a15a03b08aa  qa/layeredslopes/layeredslopes-0.13.0.jar" | sha512sum -c -
+      - name: Check another mod's ground on a real server
+        env:
+          WALLS: ${{ matrix.layered-blocks == '0.13.0' && '--wall-layers' || '' }}
+        run: python3 scripts/check_second_mod.py shipped/*.jar --qa-fixture qa/fixtures/*.jar --second-mod qa/second-mod/*.jar --layered-blocks qa/layeredslopes/*.jar $WALLS
 
   # Layered Block Vanilla Immersion: this jar now carries the layeredslopegrading AND
   # layeredslopedynamicpaths mod entries. Boots the real GameTest server with each pinned,
@@ -360,16 +396,15 @@ jobs:
   # SmoothingAuthorizationEvent). Each one's own build, unit tests, GameTests and GameTest count
   # guard run with -PlayeredslopeGradingLocalJar pointing at the combined jar. Both pin an older
   # Layered Blocks than the combined jar accepts, so they run on the jar this repo pins (the
-  # upgrade doc's minimum).
+  # upgrade doc's minimum), and on a newer one.
   dependents:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - dependent: legacy-dynamic-terrain
-          - dependent: layered-blocks-dynamic-immersive-vehicles
+        dependent: [legacy-dynamic-terrain, layered-blocks-dynamic-immersive-vehicles]
+        layered-blocks: [oldest, "0.13.0"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -401,6 +436,12 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: ./gradlew downloadLayeredSlopes jar --no-daemon "-Pmod_version=$VERSION"
+      - name: Use Layered Blocks 0.13.0 instead
+        if: matrix.layered-blocks == '0.13.0'
+        run: |
+          rm build/layeredslopes/*.jar
+          curl -fsSL --retry 5 --retry-all-errors -o build/layeredslopes/layeredslopes-0.13.0.jar https://github.com/brooswit-minecraft/layered-blocks/releases/download/v0.13.0/layeredslopes-0.13.0.jar
+          echo "27c6f574d6500582dbfb8f453663ecb7219f3cfab69f3e3be85bebf2412234fd47e997d3a756f1971e66f95fe7ee3fce927bd5137f3aebaafa0e3a15a03b08aa  build/layeredslopes/layeredslopes-0.13.0.jar" | sha512sum -c -
       - name: Check out ${{ matrix.dependent }} (main)
         uses: actions/checkout@v4
         with:
@@ -448,7 +489,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dependent-${{ matrix.dependent }}
+          name: dependent-${{ matrix.dependent }}-${{ matrix.layered-blocks }}
           path: dependent/gametest.log
           if-no-files-found: warn
 
@@ -467,6 +508,10 @@ jobs:
   client-acceptance:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        layered-blocks: [oldest, "0.13.0"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -476,6 +521,14 @@ jobs:
           cache: gradle
       - name: Install virtual display and software GL
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth imagemagick libgl1-mesa-dri libopenal1
+      - name: Use Layered Blocks 0.13.0 instead
+        if: matrix.layered-blocks == '0.13.0'
+        run: |
+          mkdir pack-core
+          curl -fsSL --retry 5 --retry-all-errors -o pack-core/layeredslopes-0.13.0.jar https://github.com/brooswit-minecraft/layered-blocks/releases/download/v0.13.0/layeredslopes-0.13.0.jar
+          echo "27c6f574d6500582dbfb8f453663ecb7219f3cfab69f3e3be85bebf2412234fd47e997d3a756f1971e66f95fe7ee3fce927bd5137f3aebaafa0e3a15a03b08aa  pack-core/layeredslopes-0.13.0.jar" | sha512sum -c -
+          # Gradle reads this as -PlayeredslopesLocalJar in every step that follows.
+          echo "ORG_GRADLE_PROJECT_layeredslopesLocalJar=$GITHUB_WORKSPACE/pack-core/layeredslopes-0.13.0.jar" >> "$GITHUB_ENV"
       - name: Compile test-only client harness
         run: ./gradlew classes -PclientAcceptance --no-daemon -Dorg.gradle.jvmargs=-Xmx1G
       - name: Run disposable local server and real client
@@ -487,7 +540,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: client-acceptance
+          name: client-acceptance-${{ matrix.layered-blocks }}
           path: |
             client-acceptance-*.log
             run-acceptance-client/client-acceptance-*.json

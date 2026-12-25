@@ -16,7 +16,10 @@ import net.minecraft.world.level.block.Blocks;
  * can join: the block tag {@link #ERODIBLE} says footsteps may touch a block, and Layered Blocks'
  * shared list ({@link LayeredMaterials#formOf}) says which layers it has. The list alone isn't enough:
  * mossy cobblestone, bricks and slime have layers too, and footsteps must not eat into what players
- * built with them.
+ * built with full blocks of them.
+ *
+ * <p>This is only about full blocks. Layers that are already there are ground whatever they are made of,
+ * and {@link LayerErosion} wears any {@link LayeredBlock} down without asking here.
  */
 final class PathMaterials {
     static final TagKey<Block> ERODIBLE = TagKey.create(Registries.BLOCK,

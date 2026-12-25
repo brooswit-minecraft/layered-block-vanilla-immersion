@@ -74,8 +74,19 @@ Which blocks these features change is data, so a mod or data pack adds its own g
    down (the grading tools then work on it too), or `layeredslopegrading:gradeable` for the grading tools only.
 
 Being in the shared list isn't enough by itself: mossy cobblestone, bricks and slime have layers too, and footsteps
-must not wear down what players built with them. `LayeredMaterials.register` still works from code and wins over
-the data.
+must not wear down what players built with full blocks of them.
+
+The tags are about full blocks only. Layers that are already there count as ground whatever they are made of, so
+footsteps and the grading tools work on floor and ceiling layers of any material, as they always did. Layers on
+walls (Layered Blocks 0.13.0) are left alone.
+
+For the grading tools, `LayeredMaterials.register` still works from code and wins over the data. A mod that calls
+`LayeredMaterials.layeredFor` has to do so when it needs the answer, not once during setup: up to 0.7.0 the built-in
+blocks were registered from code and known from setup on, and now they are known once a world's data is loaded, and
+`/reload` can change them.
+
+`src/secondMod` is a small mod that does all this. CI checks it on a real server, with a data pack, `/reload` and a
+restart (`scripts/check_second_mod.py`).
 
 ## CurseForge and Nexus Mods
 
