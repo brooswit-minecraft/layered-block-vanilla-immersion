@@ -233,7 +233,7 @@ added next to this mod, built at the version its release would get
 - Grading 0.4.0: NeoForge keeps the newer combined jar for `layeredslopegrading`
   and drops the old file. The job requires the log to show the combined file
   (both entries, at the new version) selected, the old one never loaded, and all
-  42 GameTests passing (including "hooks registered exactly once").
+  43 GameTests passing (including "hooks registered exactly once").
 - Dynamic Paths 0.2.2: NeoForge refuses to start with
   `Mod layeredslopedynamicpaths is present in multiple files: ...`, with no
   server start and no GameTests.

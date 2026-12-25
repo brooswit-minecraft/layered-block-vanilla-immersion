@@ -3,12 +3,18 @@ package io.github.brooswitminecraft.layeredslopegrading;
 import io.github.brooswitminecraft.layeredslopes.LayeredBlock;
 import io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod;
 
+import com.mojang.logging.LogUtils;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -163,5 +169,60 @@ public final class StandaloneGradingGameTests {
                 "a rejected move must leave the vanilla dirt path completely untouched");
         helper.assertTrue(helper.getBlockState(destPos).getBlock() == Blocks.STONE, "a rejected move must not touch the destination either");
         helper.succeed();
+    }
+
+    /**
+     * Podzol and mossy cobblestone (block and slab) grade into layers of their own material.
+     * Layered Blocks 0.3.0, the oldest version this mod accepts, has no mossy cobblestone layer:
+     * there the tool must ignore the block. CI's gametests-pack-core job runs this on the version
+     * the Sickos pack ships and checks the log line below, so the real grade is always exercised.
+     */
+    @GameTest(template = "flat_platform")
+    public static void podzolAndMossyCobblestoneGradeIntoTheirOwnLayers(GameTestHelper helper) {
+        gradesInto(helper, Blocks.PODZOL.defaultBlockState(), LayeredSlopesMod.LAYERED_PODZOL.get(), 15);
+
+        Block mossyLayer = BuiltInRegistries.BLOCK.getOptional(
+                ResourceLocation.fromNamespaceAndPath(LayeredSlopesMod.LEGACY_NAMESPACE, "layered_mossy_cobblestone")).orElse(null);
+        BlockState mossy = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
+        BlockState slab = Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState();
+        helper.assertTrue(LayeredMaterials.layeredFor(Blocks.MOSSY_COBBLESTONE) == mossyLayer
+                && LayeredMaterials.layeredForSlab(Blocks.MOSSY_COBBLESTONE_SLAB) == mossyLayer,
+                "mossy cobblestone must map to Layered Blocks' own registered layer, or to nothing without it");
+        if (mossyLayer == null) {
+            isIgnored(helper, mossy);
+            isIgnored(helper, slab);
+        } else {
+            gradesInto(helper, mossy, mossyLayer, 15);
+            gradesInto(helper, slab, mossyLayer, 7);
+            LogUtils.getLogger().info("Mossy cobblestone graded into {}", mossyLayer);
+        }
+        isIgnored(helper, slab.setValue(BlockStateProperties.WATERLOGGED, true));
+        helper.succeed();
+    }
+
+    private static final BlockPos SOURCE = new BlockPos(1, 2, 1);
+    private static final BlockPos DESTINATION = SOURCE.relative(Direction.EAST);
+
+    private static boolean smoothEast(GameTestHelper helper, BlockState source) {
+        helper.setBlock(DESTINATION.below(), Blocks.STONE.defaultBlockState());
+        helper.setBlock(DESTINATION, Blocks.AIR.defaultBlockState());
+        helper.setBlock(SOURCE, source);
+        return Smoothing.smooth(helper.getLevel(), helper.absolutePos(SOURCE), Direction.EAST);
+    }
+
+    private static void gradesInto(GameTestHelper helper, BlockState source, Block layered, int layersLeft) {
+        helper.assertTrue(smoothEast(helper, source), source + " must grade");
+        BlockState left = helper.getBlockState(SOURCE);
+        BlockState moved = helper.getBlockState(DESTINATION);
+        helper.assertTrue(left.is(layered) && left.getValue(LayeredBlock.LAYERS) == layersLeft,
+                source + " must keep " + layersLeft + " layers of " + layered + ", got " + left);
+        helper.assertTrue(moved.is(layered) && moved.getValue(LayeredBlock.LAYERS) == 1,
+                source + " must give one layer of " + layered + ", got " + moved);
+    }
+
+    private static void isIgnored(GameTestHelper helper, BlockState source) {
+        helper.assertFalse(smoothEast(helper, source), source + " must not grade");
+        helper.assertTrue(helper.getBlockState(SOURCE) == source && helper.getBlockState(DESTINATION).isAir(),
+                source + " must stay as it was");
     }
 }

@@ -162,6 +162,12 @@ public final class DynamicPathsGameTests {
 
         helper.assertTrue(result == LayerErosion.Result.SKIPPED, "expected SKIPPED, got " + result);
         helper.assertTrue(helper.getLevel().getBlockState(absolute).is(Blocks.OAK_PLANKS), "an unrelated block must never change");
+
+        // The grading tool can layer mossy cobblestone, but footsteps must not eat into mossy builds.
+        helper.setBlock(pos, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        result = LayerErosion.erode(helper.getLevel(), absolute, 1.0, random(helper), true);
+        helper.assertTrue(result == LayerErosion.Result.SKIPPED && helper.getLevel().getBlockState(absolute).is(Blocks.MOSSY_COBBLESTONE),
+                "mossy cobblestone must never wear down underfoot, got " + result);
         helper.succeed();
     }
 

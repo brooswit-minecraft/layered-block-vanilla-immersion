@@ -61,6 +61,30 @@ jobs:
             build/layeredslopes/*.jar
           if-no-files-found: error
 
+  # The same GameTests on the Layered Blocks release the Sickos pack ships. The build job runs them
+  # on the oldest accepted release, which has no mossy cobblestone layer to grade into.
+  gametests-pack-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Fetch Layered Blocks 0.9.1
+        run: |
+          mkdir pack-core
+          curl -fsSL -o pack-core/layeredslopes-0.9.1.jar https://github.com/brooswit-minecraft/layered-blocks/releases/download/v0.9.1/layeredslopes-0.9.1.jar
+          echo "0ab02a6102b3cbea61533b907a0597a8ff5d031583e5980fcea859c8d7702ba00d7e0fc2e03c173b6c4f6e4e6ec6d1657cfd2d0335248ee1540f5ddb8415bf75  pack-core/layeredslopes-0.9.1.jar" | sha512sum -c -
+      - name: Run GameTests on it
+        run: |
+          set -o pipefail
+          ./gradlew runGameTestServer --no-daemon "-PlayeredslopesLocalJar=$GITHUB_WORKSPACE/pack-core/layeredslopes-0.9.1.jar" 2>&1 | tee gametest.log
+          python3 scripts/check_gametest_count.py gametest.log
+          grep "Mossy cobblestone graded into" gametest.log
+
   # Boots a real dedicated server with the exact built jar: it must have no commands, and the test
   # command must exist only once the separate QA fixture mod is added.
   shipped-commands:
@@ -92,7 +116,7 @@ jobs:
   # NeoForge 21.1.250 / FML 4.0.44 does two different things, both checked by
   # scripts/check_legacy_jar_coinstall.py:
   # - old Grading jar (same FIRST mod id): FML keeps the newer combined jar and drops the old file
-  #   before loading it. The server starts, all 42 GameTests pass (including "both entries from one
+  #   before loading it. The server starts, all 43 GameTests pass (including "both entries from one
   #   jar" and "hooks registered exactly once"), and the log shows the combined file selected.
   # - old Dynamic Paths jar (the combined jar's SECOND mod id): FML refuses to start with
   #   "Mod layeredslopedynamicpaths is present in multiple files: ...".
