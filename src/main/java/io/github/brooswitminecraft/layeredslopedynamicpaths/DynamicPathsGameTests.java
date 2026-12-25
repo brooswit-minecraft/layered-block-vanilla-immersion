@@ -3,16 +3,22 @@ package io.github.brooswitminecraft.layeredslopedynamicpaths;
 import io.github.brooswitminecraft.layeredslopes.Anchor;
 import io.github.brooswitminecraft.layeredslopes.LayerMath;
 import io.github.brooswitminecraft.layeredslopes.LayeredBlock;
+import io.github.brooswitminecraft.layeredslopes.LayeredMaterials;
 import io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.function.Consumer;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -168,7 +174,42 @@ public final class DynamicPathsGameTests {
         result = LayerErosion.erode(helper.getLevel(), absolute, 1.0, random(helper), true);
         helper.assertTrue(result == LayerErosion.Result.SKIPPED && helper.getLevel().getBlockState(absolute).is(Blocks.MOSSY_COBBLESTONE),
                 "mossy cobblestone must never wear down underfoot, got " + result);
+        onlyListedBlocksWearDown(helper);
         helper.succeed();
+    }
+
+    /** Every block footsteps wear down, by the name it shares with its layers. Grass and rooted dirt wear into dirt. */
+    private static final String ERODIBLE = "dirt sand gravel stone cobblestone smooth_stone deepslate cobbled_deepslate terracotta "
+            + "red_terracotta orange_terracotta yellow_terracotta brown_terracotta white_terracotta "
+            + "light_gray_terracotta magenta_terracotta light_blue_terracotta lime_terracotta pink_terracotta "
+            + "gray_terracotta cyan_terracotta purple_terracotta blue_terracotta green_terracotta "
+            + "black_terracotta red_sand ice packed_ice snow_block coarse_dirt podzol mycelium mud clay "
+            + "sandstone red_sandstone tuff andesite granite diorite netherrack blackstone";
+
+    /**
+     * Looks at every block in the game. The blocks footsteps wear down, and into what, are data (this mod's
+     * tag and Layered Blocks' shared list), so a stray entry in either would show up here.
+     */
+    private static void onlyListedBlocksWearDown(GameTestHelper helper) {
+        var expected = new HashMap<Block, Block>();
+        for (String name : ERODIBLE.split(" ")) {
+            expected.put(block("minecraft", name), block(LayeredSlopesMod.LEGACY_NAMESPACE, "layered_" + name));
+        }
+        expected.put(Blocks.GRASS_BLOCK, LayeredSlopesMod.LAYERED_DIRT.get());
+        expected.put(Blocks.ROOTED_DIRT, LayeredSlopesMod.LAYERED_DIRT.get());
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Block worn = PathMaterials.layeredFor(block);
+            helper.assertTrue(worn == expected.get(block), block + " must wear into " + expected.get(block) + ", not " + worn);
+        }
+        // These have layers in the shared list, and footsteps must still leave them alone.
+        for (Block block : List.of(Blocks.MOSSY_COBBLESTONE, Blocks.STONE_BRICKS, Blocks.END_STONE, Blocks.DIRT_PATH)) {
+            helper.assertTrue(LayeredMaterials.formOf(block.defaultBlockState()).isPresent(), block + " must have layers");
+        }
+    }
+
+    private static Block block(String namespace, String name) {
+        return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath(namespace, name))
+                .orElseThrow(() -> new IllegalStateException("no block " + namespace + ":" + name));
     }
 
     /**

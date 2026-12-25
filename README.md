@@ -64,6 +64,30 @@ Paths on. A world that already has the file keeps the value in it, including the
   Terrain (requires `layeredslopegrading`, calls `Smoothing` and
   `LayeredMaterials`). Nothing is known to require `layeredslopedynamicpaths`.
 
+### Your mod's blocks
+
+Which blocks these features change is data, so a mod or data pack adds its own ground with two entries:
+
+1. **Its layers**, in Layered Blocks' shared list (`data/layeredslopes/data_maps/block/layered_form.json`, see
+   [Layered Blocks' layer guide](https://github.com/brooswit-minecraft/layered-blocks/blob/main/docs/layer-api.md)).
+2. **Permission to change it**, in a block tag: `layeredslopedynamicpaths:erodible` for ground that footsteps wear
+   down (the grading tools then work on it too), or `layeredslopegrading:gradeable` for the grading tools only.
+
+Being in the shared list isn't enough by itself: mossy cobblestone, bricks and slime have layers too, and footsteps
+must not wear down what players built with full blocks of them.
+
+The tags are about full blocks only. Layers that are already there count as ground whatever they are made of, so
+footsteps and the grading tools work on floor and ceiling layers of any material, as they always did. Layers on
+walls (Layered Blocks 0.13.0) are left alone.
+
+For the grading tools, `LayeredMaterials.register` still works from code and wins over the data. A mod that calls
+`LayeredMaterials.layeredFor` has to do so when it needs the answer, not once during setup: up to 0.7.0 the built-in
+blocks were registered from code and known from setup on, and now they are known once a world's data is loaded, and
+`/reload` can change them.
+
+`src/secondMod` is a small mod that does all this. CI checks it on a real server, with a data pack, `/reload` and a
+restart (`scripts/check_second_mod.py`).
+
 ## CurseForge and Nexus Mods
 
 GitHub releases are the original; other sites only get the same jar. A workflow for each site can send a new
@@ -120,7 +144,8 @@ Depends on [Layered Blocks](https://github.com/brooswit-minecraft/layered-blocks
 (required; see `build.gradle`'s `downloadLayeredSlopes` task and
 `neoforge.mods.toml`'s `layeredslopes` dependency block). Runs fully
 standalone otherwise — **never** requires Dynamic Terrain, and resolves
-every vanilla-block-to-layered-block mapping itself: `LayeredSlopeGradingMod`
+every vanilla-block-to-layered-block mapping itself, from its own tag
+`layeredslopegrading:gradeable` and Layered Blocks' shared list; `LayeredSlopeGradingMod`
 owns the `LayeredMaterials.register`/`registerSlab`/`joinGroup`/`disturbsTo`
 calls in its own static init (moved here from Dynamic Terrain,
 MINECRAFT-511 Jira comments 52878/52881 — an earlier draft of this mod

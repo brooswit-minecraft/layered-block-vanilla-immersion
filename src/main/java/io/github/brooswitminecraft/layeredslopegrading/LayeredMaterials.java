@@ -1,17 +1,31 @@
 package io.github.brooswitminecraft.layeredslopegrading;
 
 import io.github.brooswitminecraft.layeredslopes.LayeredBlock;
+import io.github.brooswitminecraft.layeredslopes.LayeredForm;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
-/** Pairs each vanilla base block with its layered variant so smooth() can layer a full block. */
+/**
+ * Pairs each base block with its layered variant so smooth() can layer a full block. Which blocks take
+ * part is data: the block tag {@link #GRADEABLE} says the grading tool may work on a block, and Layered
+ * Blocks' shared list ({@code layeredslopes:layered_form}) says which layers it has. {@link #register}
+ * adds a pair from code instead, and wins over the data.
+ */
 public final class LayeredMaterials {
+    public static final TagKey<Block> GRADEABLE = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(LayeredSlopeGradingMod.MODID, "gradeable"));
+
     private static final Map<Block, Supplier<? extends LayeredBlock>> LAYERED_BY_BASE = new HashMap<>();
 
     private static final Map<Block, Supplier<? extends LayeredBlock>> LAYERED_BY_SLAB = new HashMap<>();
@@ -47,6 +61,10 @@ public final class LayeredMaterials {
         return false;
     }
 
+    /**
+     * Pair a base block with its layers from code. Prefer data (see {@link #GRADEABLE}); this is for a
+     * block that grades into another material's layers, as rooted dirt does into dirt.
+     */
     public static void register(Block base, Supplier<? extends LayeredBlock> layered) {
         LAYERED_BY_BASE.put(base, layered);
     }
@@ -62,10 +80,32 @@ public final class LayeredMaterials {
         return layered == null ? null : layered.get();
     }
 
-    /** The layered variant of a base block, or null if it has none. */
+    /**
+     * The layered variant of a base block, or null if it has none.
+     *
+     * <p>Ask when you need the answer and don't keep it. Apart from pairs registered from code, tags and
+     * the shared list say it, and those are loaded with a world: until then, for example during mod setup,
+     * this is null for them, and {@code /reload} or joining another server can change it.
+     */
     public static LayeredBlock layeredFor(Block base) {
-        Supplier<? extends LayeredBlock> layered = LAYERED_BY_BASE.get(base);
-        return layered == null ? null : layered.get();
+        Supplier<? extends LayeredBlock> registered = LAYERED_BY_BASE.get(base);
+        if (registered != null) {
+            return registered.get();
+        }
+        BlockState state = base.defaultBlockState();
+        return state.is(GRADEABLE) ? shared(state).map(LayeredForm::block).orElse(null) : null;
+    }
+
+    /**
+     * How many layers of material a base block that {@link #layeredFor} knows is worth: what the shared
+     * list says (15 for dirt path), or Layered Blocks' own count for one it doesn't list.
+     */
+    static int layersIn(BlockState base) {
+        return shared(base).map(LayeredForm::layers).orElseGet(() -> LayeredBlock.floorLayerCount(base));
+    }
+
+    private static Optional<LayeredForm> shared(BlockState base) {
+        return io.github.brooswitminecraft.layeredslopes.LayeredMaterials.formOf(base);
     }
 
     /**

@@ -7,7 +7,7 @@ license="MIT"
 modId="layeredslopegrading_qa_fixture"
 version="${mod_version}"
 displayName="Layered Block Vanilla Immersion QA test fixture"
-description='''Test-only operator command that moves one layer. Not part of Layered Block Vanilla Immersion and never released.'''
+description='''Test-only operator commands that move or wear one layer. Not part of Layered Block Vanilla Immersion and never released.'''
 
 [[dependencies.layeredslopegrading_qa_fixture]]
     modId="layeredslopegrading"

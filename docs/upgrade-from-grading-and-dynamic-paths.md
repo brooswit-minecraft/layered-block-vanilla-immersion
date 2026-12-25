@@ -21,9 +21,8 @@ existing config files is kept.
    - `layeredslopedynamicpaths-*.jar`
 3. Add the Layered Block Vanilla Immersion jar (`layeredslopegrading-<new version>.jar`). Its
    version is above both old mods' last releases.
-4. Keep Layered Blocks (mod id `layeredslopes`) at 0.3.0 or newer. Grading already required
-   0.3.0; standalone Dynamic Paths accepted 0.2.0, so a pack that only had Dynamic Paths may need
-   to update Layered Blocks too.
+4. Keep Layered Blocks (mod id `layeredslopes`) at 0.11.0 or newer. Standalone Grading
+   accepted 0.3.0 and standalone Dynamic Paths 0.2.0, so you may need to update Layered Blocks too.
 5. Start the server once. In the server's `config/` folder (NeoForge 21.1 keeps SERVER configs
    there; a copy in `<world>/serverconfig/` overrides it for that one world):
    - `layeredslopedynamicpaths-server.toml` keeps its name and every key and value. NeoForge logs

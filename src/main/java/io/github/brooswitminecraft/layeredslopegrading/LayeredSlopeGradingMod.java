@@ -1,10 +1,8 @@
 package io.github.brooswitminecraft.layeredslopegrading;
 
 import io.github.brooswitminecraft.layeredslopedynamicpaths.DynamicPathsConfig;
-import io.github.brooswitminecraft.layeredslopes.LayeredBlock;
 import io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_DIRT;
-import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_DIRT_PATH;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_GRASS;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_STONE;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_COBBLESTONE;
@@ -14,17 +12,12 @@ import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_PODZOL;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_MYCELIUM;
 
-import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -68,67 +61,14 @@ public class LayeredSlopeGradingMod {
     static final AtomicInteger HOOK_REGISTRATIONS = new AtomicInteger();
 
     static {
-        LayeredMaterials.register(Blocks.DIRT, LAYERED_DIRT);
-        // MINECRAFT-569: vanilla dirt path's real 15/16 starting height (not a full block) is
-        // classified by LayeredBlock.floorLayerCount(), which Smoothing's sourceInfo() consults;
-        // registering it here only makes the tool recognize the block, not its starting height.
-        LayeredMaterials.register(Blocks.DIRT_PATH, LAYERED_DIRT_PATH);
-        LayeredMaterials.register(Blocks.SAND, LayeredSlopesMod.LAYERED_SAND);
-        LayeredMaterials.register(Blocks.GRAVEL, LayeredSlopesMod.LAYERED_GRAVEL);
-        LayeredMaterials.register(Blocks.STONE, LAYERED_STONE);
-        LayeredMaterials.register(Blocks.COBBLESTONE, LAYERED_COBBLESTONE);
-        LayeredMaterials.register(Blocks.SMOOTH_STONE, LAYERED_SMOOTH_STONE);
-        LayeredMaterials.register(Blocks.DEEPSLATE, LayeredSlopesMod.LAYERED_DEEPSLATE);
-        LayeredMaterials.register(Blocks.COBBLED_DEEPSLATE, LAYERED_COBBLED_DEEPSLATE);
-        LayeredMaterials.register(Blocks.TERRACOTTA, LayeredSlopesMod.LAYERED_TERRACOTTA);
-        LayeredMaterials.register(Blocks.RED_TERRACOTTA, LayeredSlopesMod.LAYERED_RED_TERRACOTTA);
-        LayeredMaterials.register(Blocks.ORANGE_TERRACOTTA, LayeredSlopesMod.LAYERED_ORANGE_TERRACOTTA);
-        LayeredMaterials.register(Blocks.YELLOW_TERRACOTTA, LayeredSlopesMod.LAYERED_YELLOW_TERRACOTTA);
-        LayeredMaterials.register(Blocks.BROWN_TERRACOTTA, LayeredSlopesMod.LAYERED_BROWN_TERRACOTTA);
-        LayeredMaterials.register(Blocks.WHITE_TERRACOTTA, LayeredSlopesMod.LAYERED_WHITE_TERRACOTTA);
-        LayeredMaterials.register(Blocks.LIGHT_GRAY_TERRACOTTA, LayeredSlopesMod.LAYERED_LIGHT_GRAY_TERRACOTTA);
-        LayeredMaterials.register(Blocks.MAGENTA_TERRACOTTA, LayeredSlopesMod.LAYERED_MAGENTA_TERRACOTTA);
-        LayeredMaterials.register(Blocks.LIGHT_BLUE_TERRACOTTA, LayeredSlopesMod.LAYERED_LIGHT_BLUE_TERRACOTTA);
-        LayeredMaterials.register(Blocks.LIME_TERRACOTTA, LayeredSlopesMod.LAYERED_LIME_TERRACOTTA);
-        LayeredMaterials.register(Blocks.PINK_TERRACOTTA, LayeredSlopesMod.LAYERED_PINK_TERRACOTTA);
-        LayeredMaterials.register(Blocks.GRAY_TERRACOTTA, LayeredSlopesMod.LAYERED_GRAY_TERRACOTTA);
-        LayeredMaterials.register(Blocks.CYAN_TERRACOTTA, LayeredSlopesMod.LAYERED_CYAN_TERRACOTTA);
-        LayeredMaterials.register(Blocks.PURPLE_TERRACOTTA, LayeredSlopesMod.LAYERED_PURPLE_TERRACOTTA);
-        LayeredMaterials.register(Blocks.BLUE_TERRACOTTA, LayeredSlopesMod.LAYERED_BLUE_TERRACOTTA);
-        LayeredMaterials.register(Blocks.GREEN_TERRACOTTA, LayeredSlopesMod.LAYERED_GREEN_TERRACOTTA);
-        LayeredMaterials.register(Blocks.BLACK_TERRACOTTA, LayeredSlopesMod.LAYERED_BLACK_TERRACOTTA);
-        LayeredMaterials.register(Blocks.RED_SAND, LayeredSlopesMod.LAYERED_RED_SAND);
-        LayeredMaterials.register(Blocks.ICE, LayeredSlopesMod.LAYERED_ICE);
-        LayeredMaterials.register(Blocks.PACKED_ICE, LayeredSlopesMod.LAYERED_PACKED_ICE);
-        LayeredMaterials.register(Blocks.SNOW_BLOCK, LayeredSlopesMod.LAYERED_SNOW_BLOCK);
-        LayeredMaterials.register(Blocks.COARSE_DIRT, LAYERED_COARSE_DIRT);
-        LayeredMaterials.register(Blocks.PODZOL, LAYERED_PODZOL);
-        LayeredMaterials.register(Blocks.MYCELIUM, LAYERED_MYCELIUM);
-        LayeredMaterials.register(Blocks.MUD, LayeredSlopesMod.LAYERED_MUD);
-        LayeredMaterials.register(Blocks.CLAY, LayeredSlopesMod.LAYERED_CLAY);
-        LayeredMaterials.register(Blocks.SANDSTONE, LayeredSlopesMod.LAYERED_SANDSTONE);
-        LayeredMaterials.register(Blocks.RED_SANDSTONE, LayeredSlopesMod.LAYERED_RED_SANDSTONE);
-        LayeredMaterials.register(Blocks.TUFF, LayeredSlopesMod.LAYERED_TUFF);
-        LayeredMaterials.register(Blocks.ANDESITE, LayeredSlopesMod.LAYERED_ANDESITE);
-        LayeredMaterials.register(Blocks.GRANITE, LayeredSlopesMod.LAYERED_GRANITE);
-        LayeredMaterials.register(Blocks.DIORITE, LayeredSlopesMod.LAYERED_DIORITE);
-        LayeredMaterials.register(Blocks.NETHERRACK, LayeredSlopesMod.LAYERED_NETHERRACK);
-        LayeredMaterials.register(Blocks.BLACKSTONE, LayeredSlopesMod.LAYERED_BLACKSTONE);
-
-        LayeredMaterials.register(Blocks.GRASS_BLOCK, LAYERED_GRASS);
-        // Soil blocks with a different top layer grade into plain layered dirt: the podzol or mycelium
-        // top is lost with the first pull.
-        for (Block soil : List.of(Blocks.ROOTED_DIRT)) {
-            LayeredMaterials.register(soil, LAYERED_DIRT);
-        }
+        // Which full blocks the tool works on is data: see LayeredMaterials.GRADEABLE. Rooted dirt is the
+        // one pair that can't be, because it has no layers of its own and grades into plain dirt.
+        LayeredMaterials.register(Blocks.ROOTED_DIRT, LAYERED_DIRT);
         LayeredMaterials.registerSlab(Blocks.STONE_SLAB, LAYERED_STONE);
         LayeredMaterials.registerSlab(Blocks.COBBLESTONE_SLAB, LAYERED_COBBLESTONE);
         LayeredMaterials.registerSlab(Blocks.SMOOTH_STONE_SLAB, LAYERED_SMOOTH_STONE);
         LayeredMaterials.registerSlab(Blocks.COBBLED_DEEPSLATE_SLAB, LAYERED_COBBLED_DEEPSLATE);
-        // Only the grading tool gets mossy cobblestone. PathMaterials leaves it out on purpose:
-        // footsteps must not wear down mossy walls and floors that players built.
-        LayeredMaterials.register(Blocks.MOSSY_COBBLESTONE, newerLayer("layered_mossy_cobblestone"));
-        LayeredMaterials.registerSlab(Blocks.MOSSY_COBBLESTONE_SLAB, newerLayer("layered_mossy_cobblestone"));
+        LayeredMaterials.registerSlab(Blocks.MOSSY_COBBLESTONE_SLAB, LayeredSlopesMod.LAYERED_MOSSY_COBBLESTONE);
         LayeredMaterials.joinGroup("soil", LAYERED_DIRT);
         LayeredMaterials.joinGroup("soil", LAYERED_GRASS);
         LayeredMaterials.joinGroup("soil", LAYERED_COARSE_DIRT);
@@ -137,16 +77,6 @@ public class LayeredSlopeGradingMod {
         // Erosion disturbance settles grass as dirt instead of keeping a grass top
         // (see Smoothing's disturb flag); manual grading above is unaffected.
         LayeredMaterials.disturbsTo(LAYERED_GRASS, LAYERED_DIRT);
-    }
-
-    /**
-     * A layer added after the oldest Layered Blocks this mod accepts, looked up when it's needed.
-     * Null on a Layered Blocks without it, which means "no mapping": the tool ignores the block.
-     */
-    private static Supplier<LayeredBlock> newerLayer(String name) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(LayeredSlopesMod.LEGACY_NAMESPACE, name);
-        return () -> BuiltInRegistries.BLOCK.getOptional(id)
-                .filter(LayeredBlock.class::isInstance).map(LayeredBlock.class::cast).orElse(null);
     }
 
     public LayeredSlopeGradingMod(IEventBus modEventBus, ModContainer modContainer) {
