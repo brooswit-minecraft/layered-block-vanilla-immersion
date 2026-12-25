@@ -28,14 +28,14 @@ The version, file and SHA-256 were the newest on December 23, 2026. For a later 
 
 | Mod | Mod ID | Oldest version | Add it as |
 | --- | --- | --- | --- |
-| Layered Blocks | `layeredslopes` | 0.3.0 | Nexus requirement: https://www.nexusmods.com/minecraft/mods/1624 |
+| Layered Blocks | `layeredslopes` | 0.11.0 | Nexus requirement: https://www.nexusmods.com/minecraft/mods/1624 |
 
 Layered Blocks 0.8.0 is on Nexus as mod 1624. Don't upload another mod's jar to this page.
 
 ## Summary
 
 ```text
-Shape terrain one layer at a time with a pickaxe or shovel, and watch footsteps wear the ground into paths. Needs Layered Blocks 0.3.0 or newer.
+Shape terrain one layer at a time with a pickaxe or shovel, and watch footsteps wear the ground into paths. Needs Layered Blocks 0.11.0 or newer.
 ```
 
 ## Description
@@ -54,7 +54,7 @@ Two features in one jar, built on [url=https://www.nexusmods.com/minecraft/mods/
 [b]Requirements[/b]
 [list]
 [*]Minecraft 1.21.1 with NeoForge 21.1.250 or newer
-[*][url=https://www.nexusmods.com/minecraft/mods/1624]Layered Blocks[/url] 0.3.0 or newer
+[*][url=https://www.nexusmods.com/minecraft/mods/1624]Layered Blocks[/url] 0.11.0 or newer
 [/list]
 Install both on the server and on every client.
 

@@ -3,6 +3,8 @@ package io.github.brooswitminecraft.layeredslopegrading;
 import io.github.brooswitminecraft.layeredslopes.LayeredBlock;
 import io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod;
 
+import java.util.HashMap;
+
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
@@ -45,7 +47,43 @@ public final class StandaloneGradingGameTests {
                 "LayeredMaterials.layeredFor(DIRT) must resolve standalone, with no Dynamic Terrain installed");
         helper.assertTrue(LayeredMaterials.layeredForSlab(Blocks.STONE_SLAB) == LayeredSlopesMod.LAYERED_STONE.get(),
                 "LayeredMaterials.layeredForSlab(STONE_SLAB) must resolve standalone, with no Dynamic Terrain installed");
+        onlyListedBlocksGrade(helper);
         helper.succeed();
+    }
+
+    /** Every block the tool grades, by the name it shares with its layers. Two more don't share one: see the test. */
+    private static final String GRADEABLE = "dirt_path mossy_cobblestone "
+            + "dirt sand gravel stone cobblestone smooth_stone deepslate cobbled_deepslate terracotta "
+            + "red_terracotta orange_terracotta yellow_terracotta brown_terracotta white_terracotta "
+            + "light_gray_terracotta magenta_terracotta light_blue_terracotta lime_terracotta pink_terracotta "
+            + "gray_terracotta cyan_terracotta purple_terracotta blue_terracotta green_terracotta "
+            + "black_terracotta red_sand ice packed_ice snow_block coarse_dirt podzol mycelium mud clay "
+            + "sandstone red_sandstone tuff andesite granite diorite netherrack blackstone";
+
+    /**
+     * Looks at every block in the game. The blocks the tool works on, and what each becomes, are data (this
+     * mod's tag and Layered Blocks' shared list), so a stray entry in either would show up here.
+     */
+    private static void onlyListedBlocksGrade(GameTestHelper helper) {
+        var expected = new HashMap<Block, Block>();
+        for (String name : GRADEABLE.split(" ")) {
+            expected.put(block("minecraft", name), block(LayeredSlopesMod.LEGACY_NAMESPACE, "layered_" + name));
+        }
+        expected.put(Blocks.GRASS_BLOCK, LayeredSlopesMod.LAYERED_GRASS.get());
+        expected.put(Blocks.ROOTED_DIRT, LayeredSlopesMod.LAYERED_DIRT.get());
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Block graded = LayeredMaterials.layeredFor(block);
+            helper.assertTrue(graded == expected.get(block), block + " must grade into " + expected.get(block) + ", not " + graded);
+            if (graded != null) {
+                int layers = LayeredMaterials.layersIn(block.defaultBlockState());
+                helper.assertTrue(layers == (block == Blocks.DIRT_PATH ? 15 : 16), block + " counts as " + layers + " layers");
+            }
+        }
+    }
+
+    private static Block block(String namespace, String name) {
+        return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath(namespace, name))
+                .orElseThrow(() -> new IllegalStateException("no block " + namespace + ":" + name));
     }
 
     /**
@@ -173,29 +211,21 @@ public final class StandaloneGradingGameTests {
 
     /**
      * Podzol and mossy cobblestone (block and slab) grade into layers of their own material.
-     * Layered Blocks 0.3.0, the oldest version this mod accepts, has no mossy cobblestone layer:
-     * there the tool must ignore the block. CI's gametests-pack-core job runs this on the version
-     * the Sickos pack ships and checks the log line below, so the real grade is always exercised.
+     * CI's gametests-pack-core job also runs this on a newer Layered Blocks, and checks the log line below.
      */
     @GameTest(template = "flat_platform")
     public static void podzolAndMossyCobblestoneGradeIntoTheirOwnLayers(GameTestHelper helper) {
         gradesInto(helper, Blocks.PODZOL.defaultBlockState(), LayeredSlopesMod.LAYERED_PODZOL.get(), 15);
 
-        Block mossyLayer = BuiltInRegistries.BLOCK.getOptional(
-                ResourceLocation.fromNamespaceAndPath(LayeredSlopesMod.LEGACY_NAMESPACE, "layered_mossy_cobblestone")).orElse(null);
+        Block mossyLayer = LayeredSlopesMod.LAYERED_MOSSY_COBBLESTONE.get();
         BlockState mossy = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
         BlockState slab = Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState();
         helper.assertTrue(LayeredMaterials.layeredFor(Blocks.MOSSY_COBBLESTONE) == mossyLayer
                 && LayeredMaterials.layeredForSlab(Blocks.MOSSY_COBBLESTONE_SLAB) == mossyLayer,
-                "mossy cobblestone must map to Layered Blocks' own registered layer, or to nothing without it");
-        if (mossyLayer == null) {
-            isIgnored(helper, mossy);
-            isIgnored(helper, slab);
-        } else {
-            gradesInto(helper, mossy, mossyLayer, 15);
-            gradesInto(helper, slab, mossyLayer, 7);
-            LogUtils.getLogger().info("Mossy cobblestone graded into {}", mossyLayer);
-        }
+                "mossy cobblestone must map to Layered Blocks' own registered layer");
+        gradesInto(helper, mossy, mossyLayer, 15);
+        gradesInto(helper, slab, mossyLayer, 7);
+        LogUtils.getLogger().info("Mossy cobblestone graded into {}", mossyLayer);
         isIgnored(helper, slab.setValue(BlockStateProperties.WATERLOGGED, true));
         helper.succeed();
     }

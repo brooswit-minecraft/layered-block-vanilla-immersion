@@ -114,10 +114,9 @@ public final class Smoothing {
             layeredBlock = lb;
             source = new SmoothRules.Cell(sourceState.getValue(LayeredBlock.LAYERS), sourceState.getValue(LayeredBlock.ANCHOR).isCeiling());
         } else if ((layeredBlock = LayeredMaterials.layeredFor(sourceState.getBlock())) != null) {
-            // Most registered base blocks are full blocks (16/16); LayeredBlock.floorLayerCount()
-            // also classifies vanilla dirt path at its real 15/16 starting height instead of
-            // treating it as a full block.
-            source = new SmoothRules.Cell(LayeredBlock.floorLayerCount(sourceState), false);
+            // Most base blocks are full blocks (16/16); layersIn() also knows the lower ones, such as
+            // vanilla dirt path at its real 15/16 starting height.
+            source = new SmoothRules.Cell(LayeredMaterials.layersIn(sourceState), false);
         } else if (sourceState.getBlock() instanceof SlabBlock
                 && (layeredBlock = LayeredMaterials.layeredForSlab(sourceState.getBlock())) != null) {
             if (sourceState.getValue(BlockStateProperties.WATERLOGGED)) {
@@ -157,7 +156,7 @@ public final class Smoothing {
             // an ordinary full vanilla base (floor already at 16/16) falls through to BLOCKED below,
             // unchanged from before.
             LayeredBlock destVanillaLayered = LayeredMaterials.layeredFor(destState.getBlock());
-            int destFloor = destVanillaLayered == null ? -1 : LayeredBlock.floorLayerCount(destState);
+            int destFloor = destVanillaLayered == null ? -1 : LayeredMaterials.layersIn(destState);
             if (destVanillaLayered != null && destFloor < LayerMath.MAX_LAYERS
                     && LayeredMaterials.sameGroup(layeredBlock, destVanillaLayered)) {
                 destBlock = destVanillaLayered;
