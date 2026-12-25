@@ -24,7 +24,7 @@ class RuntimeEvidenceError(ValueError):
     """The GameTest log cannot prove a complete, non-trivial run."""
 
 
-EXPECTED_REQUIRED_TEST_COUNT = 42  # 5 standalone (MINECRAFT-511, +3 dirt-path lower/raise/reject MINECRAFT-569)
+EXPECTED_REQUIRED_TEST_COUNT = 43  # 6 standalone (MINECRAFT-511, +3 dirt-path lower/raise/reject MINECRAFT-569, +1 podzol and mossy cobblestone)
 # + 14 GradingToolInteractionGameTests (MINECRAFT-557)
 # + 4 cancellingTheAuthorizationEventLeavesBothEndsUnchanged/withNoListenerTheMoveStillSucceeds/
 # aListenerMutatingTheWorldDuringTheEventIsNotOverwrittenByAStalePlan/

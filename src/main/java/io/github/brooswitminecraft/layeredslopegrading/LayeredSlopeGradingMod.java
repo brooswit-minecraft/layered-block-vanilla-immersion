@@ -1,6 +1,7 @@
 package io.github.brooswitminecraft.layeredslopegrading;
 
 import io.github.brooswitminecraft.layeredslopedynamicpaths.DynamicPathsConfig;
+import io.github.brooswitminecraft.layeredslopes.LayeredBlock;
 import io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_DIRT;
 import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED_DIRT_PATH;
@@ -15,11 +16,14 @@ import static io.github.brooswitminecraft.layeredslopes.LayeredSlopesMod.LAYERED
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
@@ -121,6 +125,10 @@ public class LayeredSlopeGradingMod {
         LayeredMaterials.registerSlab(Blocks.COBBLESTONE_SLAB, LAYERED_COBBLESTONE);
         LayeredMaterials.registerSlab(Blocks.SMOOTH_STONE_SLAB, LAYERED_SMOOTH_STONE);
         LayeredMaterials.registerSlab(Blocks.COBBLED_DEEPSLATE_SLAB, LAYERED_COBBLED_DEEPSLATE);
+        // Only the grading tool gets mossy cobblestone. PathMaterials leaves it out on purpose:
+        // footsteps must not wear down mossy walls and floors that players built.
+        LayeredMaterials.register(Blocks.MOSSY_COBBLESTONE, newerLayer("layered_mossy_cobblestone"));
+        LayeredMaterials.registerSlab(Blocks.MOSSY_COBBLESTONE_SLAB, newerLayer("layered_mossy_cobblestone"));
         LayeredMaterials.joinGroup("soil", LAYERED_DIRT);
         LayeredMaterials.joinGroup("soil", LAYERED_GRASS);
         LayeredMaterials.joinGroup("soil", LAYERED_COARSE_DIRT);
@@ -129,6 +137,16 @@ public class LayeredSlopeGradingMod {
         // Erosion disturbance settles grass as dirt instead of keeping a grass top
         // (see Smoothing's disturb flag); manual grading above is unaffected.
         LayeredMaterials.disturbsTo(LAYERED_GRASS, LAYERED_DIRT);
+    }
+
+    /**
+     * A layer added after the oldest Layered Blocks this mod accepts, looked up when it's needed.
+     * Null on a Layered Blocks without it, which means "no mapping": the tool ignores the block.
+     */
+    private static Supplier<LayeredBlock> newerLayer(String name) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(LayeredSlopesMod.LEGACY_NAMESPACE, name);
+        return () -> BuiltInRegistries.BLOCK.getOptional(id)
+                .filter(LayeredBlock.class::isInstance).map(LayeredBlock.class::cast).orElse(null);
     }
 
     public LayeredSlopeGradingMod(IEventBus modEventBus, ModContainer modContainer) {
